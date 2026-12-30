@@ -85,7 +85,8 @@
           Pack into one self-extracting Setup.exe with 5-format config deep-merge, WAL-safe SQLite migrations, .tpbak time-machine snapshots, Ed25519 bsdiff+zstd delta updates, TinPack Studio, and a floating Design B UI.
         </p>
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="#docs" data-i18n="hero.cta_quick">Quickstart</a>
+          <a class="btn btn-primary" href="https://github.com/jaon13/tinpack/releases/latest" target="_blank" rel="noopener" data-i18n="hero.cta_download">Download v0.1.0</a>
+          <a class="btn" href="#docs" data-i18n="hero.cta_quick">Quickstart</a>
           <a class="btn" href="#demo-video" data-i18n="hero.cta_video">Watch Demo (24s)</a>
           <a class="btn" href="#studio" data-i18n="hero.cta_studio">TinPack Studio</a>
           <a class="btn" href="#ui" data-i18n="hero.cta_ui">Explore Design B UI</a>
@@ -386,14 +387,28 @@
         </div>
 
         <div class="doc-panel" data-doc-panel="quick">
-          <h3 data-i18n="doc.q.title">Build from Source &amp; Pack Your First Installer</h3>
-          <p data-i18n="doc.q.body">Pure Rust workspace (edition 2024) with bundled SQLite. Build once, then pack unlimited product releases with tinpack build.</p>
+          <h3 data-i18n="doc.q.title">Install v0.1.0 or Build from Source</h3>
+          <p data-i18n="doc.q.body">Install prebuilt static-CRT binaries (+crt-static, zero VC++ runtime) via Setup.exe, WinGet, or Cargo — or build the pure Rust workspace yourself.</p>
           <div class="code-box">
             <div class="code-head">
-              <span>PowerShell</span>
+              <span>Install (v0.1.0)</span>
+              <button class="copy-btn" type="button" data-copy-target="doc-install-code">Copy</button>
+            </div>
+            <pre><code id="doc-install-code"># WinGet (PR #522101 submitted, awaiting moderation)
+winget install jaon13.TinPack
+
+# Cargo (crates.io)
+cargo install tinpack tinpack-stub tinpack-updater tinpack-studio
+
+# Silent install with Setup.exe (GitHub Releases)
+.\tinpack-v0.1.0-x86_64-pc-windows-msvc-setup.exe /S --scope per_user</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-head">
+              <span>Build from Source (PowerShell)</span>
               <button class="copy-btn" type="button" data-copy-target="doc-quick-code">Copy</button>
             </div>
-            <pre><code id="doc-quick-code">cargo build --workspace
+            <pre><code id="doc-quick-code">cargo build --workspace --bins
 cargo test --workspace
 
 .\target\debug\tinpack.exe init --dir .\my-app --name MyProduct
@@ -408,8 +423,11 @@ cargo test --workspace
 .\target\debug\tinpack-stub.exe --ui-demo-installed</code></pre>
           </div>
           <div class="doc-link-row">
-            <a class="doc-link" href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring" target="_blank" rel="noopener">Wiki: Quickstart &amp; Authoring →</a>
-            <a class="doc-link" href="https://github.com/jaon13/tinpack/blob/main/docs/SPEC.md" target="_blank" rel="noopener">docs/SPEC.md →</a>
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/releases/latest" target="_blank" rel="noopener">GitHub Releases (v0.1.0) →</a>
+            <a class="doc-link" href="https://github.com/microsoft/winget-pkgs/pull/522101" target="_blank" rel="noopener">WinGet PR #522101 →</a>
+            <a class="doc-link" href="https://crates.io/crates/tinpack" target="_blank" rel="noopener">crates.io: tinpack →</a>
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/blob/main/README.md#code-signing-policy" target="_blank" rel="noopener">Code Signing Policy →</a>
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md →</a>
           </div>
         </div>
 

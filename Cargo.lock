@@ -2852,6 +2852,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinpack"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "serde_json",
+ "tempfile",
+ "tinpack-core",
+ "tinpack-update",
+]
+
+[[package]]
 name = "tinpack-core"
 version = "0.1.0"
 dependencies = [
@@ -2869,17 +2880,6 @@ dependencies = [
  "toml",
  "windows-sys 0.59.0",
  "zstd",
-]
-
-[[package]]
-name = "tinpack-packer"
-version = "0.1.0"
-dependencies = [
- "clap",
- "serde_json",
- "tempfile",
- "tinpack-core",
- "tinpack-update",
 ]
 
 [[package]]

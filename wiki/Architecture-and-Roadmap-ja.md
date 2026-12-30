@@ -11,7 +11,7 @@ TinPack はモジュール化された Rust ワークスペース（`edition = "
 | クレート | パス | 責務 |
 |---|---|---|
 | `tinpack-core` | `crates/core` | コンテナ PE オーバーレイ（`TNPK`）、マニフェスト解析 / スキーマ、`InstallReceipt`、`tar+zstd` アーカイブ、`ActionJournal` ロールバック、5 形式設定ディープマージ、SQLite / 外部 DB マイグレーション、`.tpbak` バックアップエンジン、`ChangePreview` 差分、Win32 統合、JSONL ロガー |
-| `tinpack-packer` | `crates/packer` | `tinpack.exe` CLI（`init`、`validate`、`schema`、`--updater` 付き `build`、`keygen`、`release`、`inspect`、`--sign-cmd`） |
+| `tinpack` | `crates/packer` | `tinpack.exe` CLI（`init`、`validate`、`schema`、`--updater` 付き `build`、`keygen`、`release`、`inspect`、`--sign-cmd`） |
 | `tinpack-ui` | `crates/ui` | ピュア Rust `egui`/`eframe` 0.31 Design B フローティング UI（Aura Orb & Spatial Sheet、モーダル、ネイティブ `rfd` エクスプローラーダイアログ、`i18n`、`theme`、`capture`、埋め込みプレビュー対応） |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` 自己解凍型インストーラーおよびスタンドアロン保守ランタイム（GUI + サイレント CLI） |
 | `tinpack-update` | `crates/update` | Ed25519 署名 / 検証、`releases.json` + `.sig` 静的フィードトランスポート（`https`、`\\UNC`、`file://`、ローカル）、自動フルフォールバック付き `bsdiff+zstd` 差分エンジン、更新コーディネーター（`check`、`diff`、`stage`、`apply`、`rollback_last`） |
@@ -74,7 +74,7 @@ TinPack はモジュール化された Rust ワークスペース（`edition = "
 
 ## 6. マイルストーンロードマップ
 
-**7 クレートワークスペース** において全 5 マイルストーン（**M1–M5**）が **完了** しています（**70/70 テスト** 通過）。
+**7 クレートワークスペース** において全 5 マイルストーン（**M1–M5**）が **完了** しています（**71/71 テスト** 通過）。
 
 - **M1 (完了)**: ワークスペース基盤、`tinpack.toml`、`TNPK` 単一 EXE オーバーレイ、`ActionJournal`、サイレント CLI ライフサイクル（`e2e_m1`）。
 - **M2 (完了)**: 5 形式設定ディープマージ、SQLite WAL 対応マイグレーション、`.tpbak` バックアップ / 復元、`ChangePreview` 差分、Win32 サービス / レジストリ / ショートカット / フック / Restart Manager（`e2e_m2`）。

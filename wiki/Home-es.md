@@ -12,6 +12,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/jaon13/tinpack/releases/latest"><img src="https://img.shields.io/github/v/release/jaon13/tinpack?style=flat-square&color=10b981&label=release" alt="Latest Release" /></a>
+  <a href="https://crates.io/crates/tinpack"><img src="https://img.shields.io/crates/v/tinpack?style=flat-square&color=0ea5e9&label=tinpack" alt="crates.io tinpack" /></a>
+  <a href="https://crates.io/crates/tinpack-studio"><img src="https://img.shields.io/crates/v/tinpack-studio?style=flat-square&color=0ea5e9&label=tinpack-studio" alt="crates.io tinpack-studio" /></a>
   <a href="https://github.com/jaon13/tinpack/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-f59e0b?style=flat-square" alt="Licencia" /></a>
   <a href="https://jaon13.github.io/tinpack/"><img src="https://img.shields.io/badge/site-GitHub%20Pages-6366f1?style=flat-square" alt="Sitio oficial" /></a>
   <img src="https://img.shields.io/badge/built%20with-Rust-0ea5e9?style=flat-square" alt="Hecho con Rust" />
@@ -39,6 +42,20 @@
 **TinPack** es un instalador nativo estándar para Windows, copia de seguridad Time-Machine / instantánea (`.tpbak`) y actualizador automático delta escrito desde cero en **Rust puro** — la utilidad hermana de [tinbox](https://github.com/jaon13/tinbox).
 
 Empaqueta aplicaciones en un **único `Setup.exe` autoextraíble** mediante un contenedor superpuesto PE (pie `TNPK`, CRC32 + SHA-256), fusiona en profundidad **5 formatos de configuración** sin perder los ajustes del usuario, ejecuta **migraciones SQLite seguras con WAL** con una **vista previa de diferencias (Pre-Flight Diff)** unificada de 3 pestañas, guarda **instantáneas `.tpbak`** verificadas contra manipulación y presenta una interfaz flotante nativa **Design B (Aura Orb y Spatial Sheet)** en `egui`/`eframe` con **cero dependencias de tiempo de ejecución externas**.
+
+---
+
+## Matriz de instalación (`v0.1.0`)
+
+| Método | Comando / Descarga | Notas |
+|---|---|---|
+| **Instalador de Windows (`Setup.exe`)** | [`tinpack-v0.1.0-x86_64-pc-windows-msvc-setup.exe`](https://github.com/jaon13/tinpack/releases/latest) | Instalador autoempaquetado de TinPack (`+crt-static`), por usuario o equipo, `PATH` + menú Inicio `TinPack Studio` |
+| **WinGet** | `winget install jaon13.TinPack` | PR [#522101](https://github.com/microsoft/winget-pkgs/pull/522101) enviado (en espera de moderación) |
+| **Cargo (`crates.io`)** | `cargo install tinpack tinpack-stub tinpack-updater tinpack-studio` | Instala CLI, stub, actualizador y Studio visual desde código fuente |
+| **ZIP portátil** | [GitHub Releases](https://github.com/jaon13/tinpack/releases/latest) | Los 4 binarios con CRT estático (`+crt-static`) + licencias + `SHA256SUMS` |
+
+> [!TIP]
+> Los binarios de lanzamiento enlazan MSVC CRT de forma estática (`+crt-static`) — **no requieren `VCRUNTIME140.dll` ni Visual C++ Redistributable.**
 
 ---
 
@@ -84,5 +101,5 @@ Empaqueta aplicaciones en un **único `Setup.exe` autoextraíble** mediante un c
 5. **[[CLI y despliegue silencioso|CLI-and-Silent-Deployment-es]]** — Referencia completa de CLI de `tinpack` y `tinpack-stub`, códigos de salida compatibles con MSI y registro JSONL.
 6. **[[Actualizador automático delta|Delta-Auto-Updater-es]]** — `tinpack keygen/release`, verificación de `releases.json` + `.sig` Ed25519, delta `bsdiff+zstd` + respaldo completo y contrato CLI/JSON de `tinpack-updater.exe`.
 7. **[[TinPack Studio|TinPack-Studio-es]]** — Constructor visual GUI (`tinpack-studio.exe`), 6 pestañas de edición, vista previa Design B integrada en vivo, generación de claves Ed25519, compilación de `Setup.exe` en 1 clic y opciones CLI.
-8. **[[Arquitectura y hoja de ruta|Architecture-and-Roadmap-es]]** — Estructura de 7 crates, formato binario de superposición PE, reversión `ActionJournal`, integración Win32 y hoja de ruta M1–M5 (70/70 pruebas aprobadas).
+8. **[[Arquitectura y hoja de ruta|Architecture-and-Roadmap-es]]** — Estructura de 7 crates, formato binario de superposición PE, reversión `ActionJournal`, integración Win32 y hoja de ruta M1–M5 (71/71 pruebas aprobadas).
 9. **[[Solución de problemas y FAQ|Troubleshooting-and-FAQ-es]]** — Bloqueos de Restart Manager, respaldo WARP, elevación UAC, protección contra versiones anteriores e integridad de instantáneas.

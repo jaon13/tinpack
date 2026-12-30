@@ -11,7 +11,7 @@ TinPack is structured as a modular Rust workspace (`edition = "2024"`, `resolver
 | Crate | Path | Responsibility |
 |---|---|---|
 | `tinpack-core` | `crates/core` | Container PE overlay (`TNPK`), manifest parsing/schema, `InstallReceipt`, `tar+zstd` archive, `ActionJournal` rollback, 5-format config deep-merge, SQLite/external DB migrations, `.tpbak` backup engine, `ChangePreview` diff, Win32 integration, JSONL logger |
-| `tinpack-packer` | `crates/packer` | `tinpack.exe` CLI (`init`, `validate`, `schema`, `build` with `--updater`, `keygen`, `release`, `inspect`, `--sign-cmd`) |
+| `tinpack` | `crates/packer` | `tinpack.exe` CLI (`init`, `validate`, `schema`, `build` with `--updater`, `keygen`, `release`, `inspect`, `--sign-cmd`) |
 | `tinpack-ui` | `crates/ui` | Pure-Rust `egui`/`eframe` 0.31 Design B Floating UI (Aura Orb & Spatial Sheet, modals, native `rfd` Explorer dialogs, `i18n`, `theme`, `capture`, embedded preview support) |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` self-extracting installer & standalone maintenance runtime (GUI + silent CLI) |
 | `tinpack-update` | `crates/update` | Ed25519 signing/verification, `releases.json` + `.sig` static feed transport (`https`, `\\UNC`, `file://`, local), `bsdiff+zstd` delta engine with auto full fallback, update coordinator (`check`, `diff`, `stage`, `apply`, `rollback_last`) |
@@ -74,7 +74,7 @@ Workspace lints enforce strict production safety:
 
 ## 6. Milestone Roadmap
 
-All 5 milestones (**M1–M5**) are **Done** across the **7-crate workspace** (**70/70 tests** passing).
+All 5 milestones (**M1–M5**) are **Done** across the **7-crate workspace** (**71/71 tests** passing).
 
 - **M1 (Done)**: Workspace foundation, `tinpack.toml`, `TNPK` single-EXE overlay, `ActionJournal`, silent CLI lifecycle (`e2e_m1`).
 - **M2 (Done)**: 5-format config deep-merge, SQLite WAL-safe migrations, `.tpbak` backup/restore, `ChangePreview` diff, Win32 services/registry/shortcuts/hooks/Restart Manager (`e2e_m2`).

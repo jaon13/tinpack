@@ -12,6 +12,8 @@
     <a href="https://jaon13.github.io/tinpack/">Official Site</a> ·
     <a href="https://github.com/jaon13/tinpack">Repository</a> ·
     <a href="https://github.com/jaon13/tinpack/releases">Releases</a> ·
+    <a href="https://github.com/jaon13/tinpack/blob/main/README.md#code-signing-policy">Code Signing Policy</a> ·
+    <a href="https://github.com/jaon13/tinpack/blob/main/SECURITY.md">Security</a> ·
     <a href="https://github.com/jaon13/tinpack/blob/main/docs/SPEC.md">Architecture Spec</a> ·
     <a href="https://github.com/jaon13/tinpack/issues">Issues</a>
   </sub>

@@ -12,6 +12,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/jaon13/tinpack/releases/latest"><img src="https://img.shields.io/github/v/release/jaon13/tinpack?style=flat-square&color=10b981&label=release" alt="Latest Release" /></a>
+  <a href="https://crates.io/crates/tinpack"><img src="https://img.shields.io/crates/v/tinpack?style=flat-square&color=0ea5e9&label=tinpack" alt="crates.io tinpack" /></a>
+  <a href="https://crates.io/crates/tinpack-studio"><img src="https://img.shields.io/crates/v/tinpack-studio?style=flat-square&color=0ea5e9&label=tinpack-studio" alt="crates.io tinpack-studio" /></a>
   <a href="https://github.com/jaon13/tinpack/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-f59e0b?style=flat-square" alt="라이선스" /></a>
   <a href="https://jaon13.github.io/tinpack/"><img src="https://img.shields.io/badge/site-GitHub%20Pages-6366f1?style=flat-square" alt="공식 사이트" /></a>
   <img src="https://img.shields.io/badge/built%20with-Rust-0ea5e9?style=flat-square" alt="Rust로 제작" />
@@ -39,6 +42,20 @@
 **TinPack**은 **순수 Rust**로 처음부터 개발된 네이티브 Windows 표준 설치 프로그램, 타임머신 백업(`.tpbak`), 델타 자동 업데이터로 [tinbox](https://github.com/jaon13/tinbox)의 자매 유틸리티입니다.
 
 PE 오버레이 컨테이너(`TNPK` 푸터, CRC32 + SHA-256)를 통해 애플리케이션을 **단일 자동 압축 해제 `Setup.exe`**로 패키징하고, 사용자 설정을 잃지 않으면서 **5종 설정 형식**을 딥 머지하며, 통합 3탭 **사전 Diff(Pre-Flight Diff)**와 함께 **WAL 안전 SQLite 마이그레이션**을 수행합니다. 또한 위변조를 검증하는 **`.tpbak` 스냅샷**을 저장하며, **외부 런타임 의존성이 전혀 없는** 플로팅 **Design B (Aura Orb & Spatial Sheet)** 네이티브 `egui`/`eframe` UI를 제공합니다.
+
+---
+
+## 설치 매트릭스 (`v0.1.0`)
+
+| 방식 | 명령어 / 다운로드 | 비고 |
+|---|---|---|
+| **Windows 설치 프로그램 (`Setup.exe`)** | [`tinpack-v0.1.0-x86_64-pc-windows-msvc-setup.exe`](https://github.com/jaon13/tinpack/releases/latest) | TinPack 자체 패키징 인스톨러(`+crt-static`), 사용자/전체 설치 선택, `PATH` + 시작 메뉴 `TinPack Studio` |
+| **WinGet** | `winget install jaon13.TinPack` | PR [#522101](https://github.com/microsoft/winget-pkgs/pull/522101) 제출됨 (모더레이터 승인 대기) |
+| **Cargo (`crates.io`)** | `cargo install tinpack tinpack-stub tinpack-updater tinpack-studio` | CLI·스텁·업데이터·TinPack Studio를 소스에서 설치 |
+| **포터블 ZIP** | [GitHub Releases](https://github.com/jaon13/tinpack/releases/latest) | 정적 CRT 바이너리 4종(`+crt-static`) + 라이선스 + `SHA256SUMS` |
+
+> [!TIP]
+> 릴리스 바이너리는 MSVC CRT를 정적 링크(`+crt-static`)하여 **`VCRUNTIME140.dll`이나 Visual C++ 재배포 패키지가 필요 없습니다.**
 
 ---
 
@@ -84,6 +101,6 @@ PE 오버레이 컨테이너(`TNPK` 푸터, CRC32 + SHA-256)를 통해 애플리
 5. **[[CLI 및 무인 배포|CLI-and-Silent-Deployment-ko]]** — `tinpack` 및 `tinpack-stub` 전체 CLI 레퍼런스, MSI 종료 코드 및 JSONL 로깅.
 6. **[[델타 자동 업데이터|Delta-Auto-Updater-ko]]** — `tinpack keygen/release`, `releases.json` + Ed25519 `.sig` 검증, `bsdiff+zstd` 델타 및 전체 폴백, `tinpack-updater.exe` CLI/JSON 규약.
 7. **[[TinPack Studio|TinPack-Studio-ko]]** — 시각적 GUI 빌더(`tinpack-studio.exe`), 6개 편집 탭, 실시간 내장 Design B 미리보기, Ed25519 키 생성, 원클릭 `Setup.exe` 빌드 및 CLI 플래그.
-8. **[[아키텍처 및 로드맵|Architecture-and-Roadmap-ko]]** — 7개 크레이트 구조, PE 오버레이 바이너리 형식, `ActionJournal` 롤백, Win32 연동 및 M1–M5 로드맵(70/70 테스트 통과).
+8. **[[아키텍처 및 로드맵|Architecture-and-Roadmap-ko]]** — 7개 크레이트 구조, PE 오버레이 바이너리 형식, `ActionJournal` 롤백, Win32 연동 및 M1–M5 로드맵(71/71 테스트 통과).
 9. **[[문제 해결 및 FAQ|Troubleshooting-and-FAQ-ko]]** — Restart Manager 잠금, WARP 폴백, UAC 권한 상승, 다운그레이드 방지 및 스냅샷 무결성.
 

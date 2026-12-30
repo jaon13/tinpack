@@ -12,6 +12,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/jaon13/tinpack/releases/latest"><img src="https://img.shields.io/github/v/release/jaon13/tinpack?style=flat-square&color=10b981&label=release" alt="Latest Release" /></a>
+  <a href="https://crates.io/crates/tinpack"><img src="https://img.shields.io/crates/v/tinpack?style=flat-square&color=0ea5e9&label=tinpack" alt="crates.io tinpack" /></a>
+  <a href="https://crates.io/crates/tinpack-studio"><img src="https://img.shields.io/crates/v/tinpack-studio?style=flat-square&color=0ea5e9&label=tinpack-studio" alt="crates.io tinpack-studio" /></a>
   <a href="https://github.com/jaon13/tinpack/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-f59e0b?style=flat-square" alt="License" /></a>
   <a href="https://jaon13.github.io/tinpack/"><img src="https://img.shields.io/badge/site-GitHub%20Pages-6366f1?style=flat-square" alt="Official Site" /></a>
   <img src="https://img.shields.io/badge/built%20with-Rust-0ea5e9?style=flat-square" alt="Built with Rust" />
@@ -39,6 +42,20 @@
 **TinPack** は、[tinbox](https://github.com/jaon13/tinbox) の姉妹ユーティリティとして **ピュア Rust** でゼロから開発されたネイティブ Windows 標準インストーラー、タイムマシンバックアップ / スナップショットバックアップ (`.tpbak`)、および差分自動アップデーターです。
 
 PE オーバーレイコンテナ（`TNPK` フッター、CRC32 + SHA-256）によってアプリケーションを **単一の自己解凍型 `Setup.exe`** にパッケージ化し、ユーザー設定を失うことなく **5 形式の設定ファイル** をディープマージします。さらに、統合 3 タブの **実行前差分プレビュー (Pre-Flight Diff)** を備えた **WAL 安全な SQLite マイグレーション**、改ざん検証付きの **`.tpbak` スナップショット** 保存、そして **外部ランタイム依存ゼロ** のフローティング **Design B (Aura Orb & Spatial Sheet)** ネイティブ `egui`/`eframe` UI を提供します。
+
+---
+
+## インストールマトリクス（`v0.1.0`）
+
+| 方法 | コマンド / ダウンロード | 備考 |
+|---|---|---|
+| **Windows インストーラー (`Setup.exe`)** | [`tinpack-v0.1.0-x86_64-pc-windows-msvc-setup.exe`](https://github.com/jaon13/tinpack/releases/latest) | TinPack 自己パッケージインストーラー（`+crt-static`）、ユーザー/全体選択、`PATH` + スタートメニュー `TinPack Studio` |
+| **WinGet** | `winget install jaon13.TinPack` | PR [#522101](https://github.com/microsoft/winget-pkgs/pull/522101) 提出済み（モデレーター承認待ち） |
+| **Cargo (`crates.io`)** | `cargo install tinpack tinpack-stub tinpack-updater tinpack-studio` | CLI・スタブ・アップデーター・Studio をソースからインストール |
+| **ポータブル ZIP** | [GitHub Releases](https://github.com/jaon13/tinpack/releases/latest) | 静的 CRT バイナリ 4 種（`+crt-static`）+ ライセンス + `SHA256SUMS` |
+
+> [!TIP]
+> リリースバイナリは MSVC CRT を静的リンク（`+crt-static`）しているため、**`VCRUNTIME140.dll` や Visual C++ 再頒布可能パッケージは不要です。**
 
 ---
 
@@ -84,5 +101,5 @@ PE オーバーレイコンテナ（`TNPK` フッター、CRC32 + SHA-256）に�
 5. **[[CLI とサイレント配布|CLI-and-Silent-Deployment-ja]]** — `tinpack` および `tinpack-stub` の完全 CLI リファレンス、MSI 終了コード、JSONL ログ出力。
 6. **[[差分自動アップデーター|Delta-Auto-Updater-ja]]** — `tinpack keygen/release`、`releases.json` + Ed25519 `.sig` 検証、`bsdiff+zstd` 差分とフルフォールバック、`tinpack-updater.exe` CLI/JSON 契約。
 7. **[[TinPack Studio|TinPack-Studio-ja]]** — ビジュアル GUI ビルダー (`tinpack-studio.exe`)、6 つの編集タブ、ライブ埋め込み Design B プレビュー、Ed25519 鍵生成、ワンクリック `Setup.exe` ビルド、CLI フラグ。
-8. **[[アーキテクチャとロードマップ|Architecture-and-Roadmap-ja]]** — 7 クレート構成、PE オーバーレイバイナリ形式、`ActionJournal` ロールバック、Win32 統合、M1–M5 ロードマップ（70/70 テスト通過）。
+8. **[[アーキテクチャとロードマップ|Architecture-and-Roadmap-ja]]** — 7 クレート構成、PE オーバーレイバイナリ形式、`ActionJournal` ロールバック、Win32 統合、M1–M5 ロードマップ（71/71 テスト通過）。
 9. **[[トラブルシューティングと FAQ|Troubleshooting-and-FAQ-ja]]** — Restart Manager ロック、WARP フォールバック、UAC 昇格、ダウングレード保護、スナップショット整合性。

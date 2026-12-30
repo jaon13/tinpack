@@ -2,8 +2,15 @@
 name = "tinpack-update"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
-publish = false
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+description = "Ed25519-signed static feed and bsdiff+zstd delta auto-update engine for TinPack"
+keywords = ["windows", "updater", "delta", "ed25519", "bsdiff"]
+categories = ["os::windows-apis", "network-programming"]
 
 [lints]
 workspace = true

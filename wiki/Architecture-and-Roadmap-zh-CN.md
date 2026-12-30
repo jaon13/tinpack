@@ -11,7 +11,7 @@ TinPack 采用模块化 Rust 工作区结构（`edition = "2024"`、`resolver = 
 | Crate | 路径 | 职责 |
 |---|---|---|
 | `tinpack-core` | `crates/core` | PE overlay 容器（`TNPK`）、清单解析/Schema、`InstallReceipt`、`tar+zstd` 归档、`ActionJournal` 回滚、5 种格式配置深度合并、SQLite/外部数据库迁移、`.tpbak` 备份引擎、`ChangePreview` 差异预览、Win32 集成、JSONL 日志器 |
-| `tinpack-packer` | `crates/packer` | `tinpack.exe` CLI（`init`、`validate`、`schema`、`build` 支持 `--updater`、`keygen`、`release`、`inspect`、`--sign-cmd`） |
+| `tinpack` | `crates/packer` | `tinpack.exe` CLI（`init`、`validate`、`schema`、`build` 支持 `--updater`、`keygen`、`release`、`inspect`、`--sign-cmd`） |
 | `tinpack-ui` | `crates/ui` | 纯 Rust `egui`/`eframe` 0.31 Design B 悬浮界面（Aura Orb & Spatial Sheet、弹窗、原生 `rfd` 资源管理器对话框、`i18n`、`theme`、`capture`、内嵌预览支持） |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` 自解压安装程序与独立维护运行时（GUI + 静默 CLI） |
 | `tinpack-update` | `crates/update` | Ed25519 签名/验签、`releases.json` + `.sig` 静态更新源传输（`https`、`\\UNC`、`file://`、本地目录）、带自动全量回退的 `bsdiff+zstd` 增量引擎、更新协调器（`check`、`diff`、`stage`、`apply`、`rollback_last`） |
@@ -74,7 +74,7 @@ TinPack 采用模块化 Rust 工作区结构（`edition = "2024"`、`resolver = 
 
 ## 6. 里程碑路线图
 
-**7 个 crate 工作区**中的全部 5 个里程碑（**M1–M5**）均已**完成**（**70/70 测试**通过）。
+**7 个 crate 工作区**中的全部 5 个里程碑（**M1–M5**）均已**完成**（**71/71 测试**通过）。
 
 - **M1（已完成）**：工作区基础、`tinpack.toml`、`TNPK` 单文件 EXE overlay、`ActionJournal`、静默 CLI 生命周期（`e2e_m1`）。
 - **M2（已完成）**：5 种格式配置深度合并、SQLite WAL 安全迁移、`.tpbak` 备份/还原、`ChangePreview` 差异预览、Win32 服务/注册表/快捷方式/钩子/Restart Manager（`e2e_m2`）。

@@ -11,7 +11,7 @@ TinPack은 모듈식 Rust 워크스페이스(`edition = "2024"`, `resolver = "3"
 | 크레이트 | 경로 | 역할 |
 |---|---|---|
 | `tinpack-core` | `crates/core` | 컨테이너 PE 오버레이(`TNPK`), 매니페스트 파싱/스키마, `InstallReceipt`, `tar+zstd` 아카이브, `ActionJournal` 롤백, 5종 설정 딥 머지, SQLite/외부 DB 마이그레이션, `.tpbak` 백업 엔진, `ChangePreview` diff, Win32 연동, JSONL 로거 |
-| `tinpack-packer` | `crates/packer` | `tinpack.exe` CLI(`init`, `validate`, `schema`, `--updater` 지원 `build`, `keygen`, `release`, `inspect`, `--sign-cmd`) |
+| `tinpack` | `crates/packer` | `tinpack.exe` CLI(`init`, `validate`, `schema`, `--updater` 지원 `build`, `keygen`, `release`, `inspect`, `--sign-cmd`) |
 | `tinpack-ui` | `crates/ui` | 순수 Rust `egui`/`eframe` 0.31 Design B 플로팅 UI(Aura Orb & Spatial Sheet, 모달, 기본 `rfd` 탐색기 대화 상자, `i18n`, `theme`, `capture`, 내장 미리보기 지원) |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` 자동 압축 해제 설치 프로그램 및 독립 유지보수 런타임(GUI + 무인 CLI) |
 | `tinpack-update` | `crates/update` | Ed25519 서명/검증, `releases.json` + `.sig` 정적 피드 전송(`https`, `\\UNC`, `file://`, 로컬), 자동 전체 폴백을 지원하는 `bsdiff+zstd` 델타 엔진, 업데이트 코디네이터(`check`, `diff`, `stage`, `apply`, `rollback_last`) |
@@ -74,7 +74,7 @@ TinPack은 모듈식 Rust 워크스페이스(`edition = "2024"`, `resolver = "3"
 
 ## 6. 마일스톤 로드맵
 
-**7개 크레이트 워크스페이스**(**70/70 테스트** 통과) 전반에 걸쳐 5개 마일스톤(**M1–M5**)이 모두 **완료**되었습니다.
+**7개 크레이트 워크스페이스**(**71/71 테스트** 통과) 전반에 걸쳐 5개 마일스톤(**M1–M5**)이 모두 **완료**되었습니다.
 
 - **M1 (완료)**: 워크스페이스 기반 구조, `tinpack.toml`, `TNPK` 단일 EXE 오버레이, `ActionJournal`, 무인 CLI 수명 주기(`e2e_m1`).
 - **M2 (완료)**: 5종 설정 딥 머지, SQLite WAL 안전 마이그레이션, `.tpbak` 백업/복원, `ChangePreview` diff, Win32 서비스/레지스트리/바로가기/훅/Restart Manager(`e2e_m2`).

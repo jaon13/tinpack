@@ -2,8 +2,15 @@
 name = "tinpack-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
-publish = false
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+description = "Core installer engine, PE overlay container, 5-format config deep-merge, SQLite WAL migrations, and .tpbak backup library for TinPack"
+keywords = ["windows", "installer", "backup", "sqlite", "packaging"]
+categories = ["os::windows-apis", "config"]
 
 [lints]
 workspace = true

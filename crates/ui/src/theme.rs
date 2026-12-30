@@ -8,9 +8,9 @@ use egui::{Color32, ColorImage, CornerRadius, FontData, FontDefinitions, FontFam
 use tinpack_core::{Result, TinPackError};
 
 /// Embedded official Family 2 "Sealed Tin Pack" icon (64x64 PNG).
-pub const SEALED_TINPACK_64_PNG: &[u8] = include_bytes!("../../../assets/tinpack-64.png");
+pub const SEALED_TINPACK_64_PNG: &[u8] = include_bytes!("../assets/tinpack-64.png");
 /// Embedded official Family 2 "Sealed Tin Pack" icon (256x256 PNG).
-pub const SEALED_TINPACK_256_PNG: &[u8] = include_bytes!("../../../assets/tinpack-256.png");
+pub const SEALED_TINPACK_256_PNG: &[u8] = include_bytes!("../assets/tinpack-256.png");
 
 /// Semantic color palette adapted for Design B (Aura Orb & Spatial Sheet).
 #[derive(Debug, Clone, Copy)]

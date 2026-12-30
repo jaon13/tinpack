@@ -12,6 +12,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/jaon13/tinpack/releases/latest"><img src="https://img.shields.io/github/v/release/jaon13/tinpack?style=flat-square&color=10b981&label=release" alt="Latest Release" /></a>
+  <a href="https://crates.io/crates/tinpack"><img src="https://img.shields.io/crates/v/tinpack?style=flat-square&color=0ea5e9&label=tinpack" alt="crates.io tinpack" /></a>
+  <a href="https://crates.io/crates/tinpack-studio"><img src="https://img.shields.io/crates/v/tinpack-studio?style=flat-square&color=0ea5e9&label=tinpack-studio" alt="crates.io tinpack-studio" /></a>
   <a href="https://github.com/jaon13/tinpack/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-f59e0b?style=flat-square" alt="License" /></a>
   <a href="https://jaon13.github.io/tinpack/"><img src="https://img.shields.io/badge/site-GitHub%20Pages-6366f1?style=flat-square" alt="Official Site" /></a>
   <img src="https://img.shields.io/badge/built%20with-Rust-0ea5e9?style=flat-square" alt="Built with Rust" />
@@ -39,6 +42,20 @@
 **TinPack** 是一款从零编写的**纯 Rust** 原生 Windows 标准安装程序、时间机器备份 / 快照备份（`.tpbak`）与增量自动更新器——也是 [tinbox](https://github.com/jaon13/tinbox) 的姊妹工具。
 
 它通过 PE overlay 容器（`TNPK` 页脚、CRC32 + SHA-256）将应用程序打包为**单个自解压 `Setup.exe`**，可在不丢失用户设置的前提下对 **5 种配置格式**进行深度合并，执行 **WAL 安全的 SQLite 迁移**并提供统一的 3 标签页**执行前差异预览（Pre-Flight Diff）**，保存防篡改校验的 **`.tpbak` 快照**，并呈现**零外部运行时依赖**的悬浮 **Design B（Aura Orb & Spatial Sheet）** 原生 `egui`/`eframe` 界面。
+
+---
+
+## 安装矩阵（`v0.1.0`）
+
+| 方式 | 命令 / 下载 | 说明 |
+|---|---|---|
+| **Windows 安装程序 (`Setup.exe`)** | [`tinpack-v0.1.0-x86_64-pc-windows-msvc-setup.exe`](https://github.com/jaon13/tinpack/releases/latest) | TinPack 自打包安装程序（`+crt-static`），支持单用户/全局安装、`PATH` 和开始菜单 `TinPack Studio` |
+| **WinGet** | `winget install jaon13.TinPack` | PR [#522101](https://github.com/microsoft/winget-pkgs/pull/522101) 已提交（等待审核） |
+| **Cargo (`crates.io`)** | `cargo install tinpack tinpack-stub tinpack-updater tinpack-studio` | 从源码安装 CLI、stub、更新器和可视化 Studio |
+| **便携 ZIP** | [GitHub Releases](https://github.com/jaon13/tinpack/releases/latest) | 全部 4 个静态 CRT 二进制文件（`+crt-static`）+ 许可证 + `SHA256SUMS` |
+
+> [!TIP]
+> 发布二进制文件采用 MSVC CRT 静态链接（`+crt-static`）— **无需安装 `VCRUNTIME140.dll` 或 Visual C++ 运行库。**
 
 ---
 
@@ -84,5 +101,5 @@
 5. **[[CLI 与静默部署|CLI-and-Silent-Deployment-zh-CN]]** — 完整的 `tinpack` 与 `tinpack-stub` CLI 参考、MSI 兼容退出码以及 JSONL 日志。
 6. **[[增量自动更新器|Delta-Auto-Updater-zh-CN]]** — `tinpack keygen/release`、`releases.json` + Ed25519 `.sig` 验签、`bsdiff+zstd` 增量与全量回退，以及 `tinpack-updater.exe` CLI/JSON 契约。
 7. **[[TinPack Studio|TinPack-Studio-zh-CN]]** — 可视化 GUI 构建器（`tinpack-studio.exe`）、6 个编辑标签页、实时内嵌 Design B 预览、Ed25519 密钥生成、一键构建 `Setup.exe` 与 CLI 参数。
-8. **[[架构与路线图|Architecture-and-Roadmap-zh-CN]]** — 7 个 crate 结构、PE overlay 二进制格式、`ActionJournal` 回滚、Win32 集成与 M1–M5 路线图（70/70 测试通过）。
+8. **[[架构与路线图|Architecture-and-Roadmap-zh-CN]]** — 7 个 crate 结构、PE overlay 二进制格式、`ActionJournal` 回滚、Win32 集成与 M1–M5 路线图（71/71 测试通过）。
 9. **[[故障排查与常见问题|Troubleshooting-and-FAQ-zh-CN]]** — Restart Manager 文件锁定、WARP 回退、UAC 提权、降级保护与快照完整性校验。

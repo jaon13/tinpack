@@ -4,6 +4,12 @@
 
 Dual-licensed under **`MIT OR Apache-2.0`** · **Windows 10/11 (x64)** · **Pure Rust (Edition 2024)** · **[Official Site (GitHub Pages)](https://jaon13.github.io/tinpack/)** · **[Wiki](https://github.com/jaon13/tinpack/wiki)**
 
+[![Latest Release](https://img.shields.io/github/v/release/jaon13/tinpack?style=flat-square&color=10b981&label=release)](https://github.com/jaon13/tinpack/releases/latest)
+[![crates.io tinpack](https://img.shields.io/crates/v/tinpack?style=flat-square&color=0ea5e9&label=tinpack)](https://crates.io/crates/tinpack)
+[![crates.io tinpack-studio](https://img.shields.io/crates/v/tinpack-studio?style=flat-square&color=0ea5e9&label=tinpack-studio)](https://crates.io/crates/tinpack-studio)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-f59e0b?style=flat-square)](LICENSE-MIT)
+[![GitHub Pages](https://img.shields.io/badge/site-GitHub%20Pages-6366f1?style=flat-square)](https://jaon13.github.io/tinpack/)
+
 ---
 
 ## Launch Video (24s)
@@ -11,6 +17,19 @@ Dual-licensed under **`MIT OR Apache-2.0`** · **Windows 10/11 (x64)** · **Pure
 [![TinPack 24s Launch Video](docs/screenshots/tinpack-thumb-en.png)](https://youtu.be/Fm0Mc_HBOAE)
 
 - **Watch (24s, 1080p60):** [English](https://youtu.be/Fm0Mc_HBOAE) · [한국어](https://youtu.be/WAKdZBBhHw4)
+
+---
+
+## Install (`v0.1.0`)
+
+| Method | Command / Download | Notes |
+|---|---|---|
+| **Windows Installer (`Setup.exe`)** | [`tinpack-v0.1.0-x86_64-pc-windows-msvc-setup.exe`](https://github.com/jaon13/tinpack/releases/latest) | Self-packaged TinPack installer (`+crt-static`), selectable per-user or per-machine, `PATH` + Start Menu `TinPack Studio` |
+| **WinGet** | `winget install jaon13.TinPack` | PR [#522101](https://github.com/microsoft/winget-pkgs/pull/522101) submitted (awaiting moderation) |
+| **Cargo (`crates.io`)** | `cargo install tinpack tinpack-stub tinpack-updater tinpack-studio` | Installs CLI, stub, updater, and visual Studio builder from source |
+| **Portable ZIP** | [GitHub Releases](https://github.com/jaon13/tinpack/releases/latest) | All 4 static-CRT binaries (`+crt-static`) + licenses + `SHA256SUMS` |
+
+> **Zero VC++ Redistributable required:** Release binaries link the MSVC CRT statically (`+crt-static`). Verify downloads before SignPath onboarding against `SHA256SUMS` on GitHub Releases.
 
 ---
 
@@ -85,8 +104,8 @@ Visual authoring GUI for `tinpack.toml` with 6 editor tabs, a live embedded Desi
 ## Quickstart
 
 ```powershell
-# Build & verify the 7-crate workspace (70/70 tests)
-cargo build --workspace
+# Build & verify the 7-crate workspace (71/71 tests)
+cargo build --workspace --bins
 cargo test --workspace
 
 # 1. Create and validate a starter manifest
@@ -136,7 +155,7 @@ cargo test --workspace
 
 ## Milestone Roadmap
 
-All 5 milestones (**M1–M5**) are **Done** across a **7-crate workspace** with **70/70 tests** passing.
+All 5 milestones (**M1–M5**) are **Done** across a **7-crate workspace** with **71/71 tests** passing.
 
 | Milestone | Status | Scope |
 |---|---|---|
@@ -146,11 +165,20 @@ All 5 milestones (**M1–M5**) are **Done** across a **7-crate workspace** with 
 | **M4** | Done | `crates/update` (`bsdiff+zstd` + Ed25519 static feeds), `crates/updater` (`tinpack-updater.exe`), `tinpack keygen/release` |
 | **M5** | Done | `crates/studio` (`TinPack Studio` visual GUI builder with live embedded Design B preview & 1-click `Setup.exe` build) |
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Committers and reviewers**: [jaon13](https://github.com/jaon13)
+- **Approvers**: [jaon13](https://github.com/jaon13)
+- **Privacy policy**: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
 ## Documentation & Links
 
 - **[Official Site (GitHub Pages)](https://jaon13.github.io/tinpack/)** — Interactive bilingual showcase & docs hub (`site/`)
-- **[Wiki](wiki/Home.md)** — Full authoring, UI, merge/migration, backup, CLI, delta auto-updater, Studio, architecture, and troubleshooting guides
+- **[Wiki](wiki/Home.md)** — Full 5-language (EN · KO · ES · zh-CN · JA) authoring, UI, merge/migration, backup, CLI, delta auto-updater, Studio, architecture, and troubleshooting guides
   - [Delta Auto-Updater](wiki/Delta-Auto-Updater.md) — `tinpack keygen/release`, Ed25519 signed static feeds, `bsdiff+zstd` delta + full fallback, and `tinpack-updater.exe` CLI/JSON contract
   - [TinPack Studio](wiki/TinPack-Studio.md) — Visual GUI builder, 6 editor tabs, live Design B preview, Ed25519 keygen, and 1-click `Setup.exe` packaging
+- **[Security Policy](SECURITY.md)** — Private reporting, trust boundaries, and `SHA256SUMS` verification
 - **[Architecture Specification](docs/SPEC.md)** — Detailed design specification
 - **Sibling Remotion Launch Video**: `..\TinPack-video` (EN & KO `1080p60` + Social Preview `1280×640`)

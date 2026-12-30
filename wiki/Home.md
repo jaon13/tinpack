@@ -12,6 +12,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/jaon13/tinpack/releases/latest"><img src="https://img.shields.io/github/v/release/jaon13/tinpack?style=flat-square&color=10b981&label=release" alt="Latest Release" /></a>
+  <a href="https://crates.io/crates/tinpack"><img src="https://img.shields.io/crates/v/tinpack?style=flat-square&color=0ea5e9&label=tinpack" alt="crates.io tinpack" /></a>
+  <a href="https://crates.io/crates/tinpack-studio"><img src="https://img.shields.io/crates/v/tinpack-studio?style=flat-square&color=0ea5e9&label=tinpack-studio" alt="crates.io tinpack-studio" /></a>
   <a href="https://github.com/jaon13/tinpack/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-f59e0b?style=flat-square" alt="License" /></a>
   <a href="https://jaon13.github.io/tinpack/"><img src="https://img.shields.io/badge/site-GitHub%20Pages-6366f1?style=flat-square" alt="Official Site" /></a>
   <img src="https://img.shields.io/badge/built%20with-Rust-0ea5e9?style=flat-square" alt="Built with Rust" />
@@ -39,6 +42,20 @@
 **TinPack** is a from-scratch native Windows standard installer, time-machine backup (`.tpbak`), and delta auto-updater written in **pure Rust** — the sibling utility to [tinbox](https://github.com/jaon13/tinbox).
 
 It packages applications into a **single self-extracting `Setup.exe`** via a PE overlay container (`TNPK` footer, CRC32 + SHA-256), deep-merges **5 configuration formats** without losing user settings, runs **WAL-safe SQLite migrations** with a unified 3-tab **Pre-Flight Diff**, saves tamper-checked **`.tpbak` snapshots**, and presents a floating **Design B (Aura Orb & Spatial Sheet)** native `egui`/`eframe` UI with **zero external runtime dependencies**.
+
+---
+
+## Install Matrix (`v0.1.0`)
+
+| Method | Command / Download | Notes |
+|---|---|---|
+| **Windows Installer (`Setup.exe`)** | [`tinpack-v0.1.0-x86_64-pc-windows-msvc-setup.exe`](https://github.com/jaon13/tinpack/releases/latest) | Self-packaged TinPack installer (`+crt-static`), selectable per-user or per-machine, `PATH` + Start Menu `TinPack Studio` |
+| **WinGet** | `winget install jaon13.TinPack` | PR [#522101](https://github.com/microsoft/winget-pkgs/pull/522101) submitted (awaiting moderation) |
+| **Cargo (`crates.io`)** | `cargo install tinpack tinpack-stub tinpack-updater tinpack-studio` | Installs CLI, stub, updater, and visual Studio builder from source |
+| **Portable ZIP** | [GitHub Releases](https://github.com/jaon13/tinpack/releases/latest) | All 4 static-CRT binaries (`+crt-static`) + licenses + `SHA256SUMS` |
+
+> [!TIP]
+> Release binaries link the MSVC CRT statically (`+crt-static`) — **zero `VCRUNTIME140.dll` or Visual C++ Redistributable required.**
 
 ---
 
@@ -84,5 +101,5 @@ It packages applications into a **single self-extracting `Setup.exe`** via a PE 
 5. **[[CLI and Silent Deployment|CLI-and-Silent-Deployment]]** — Full `tinpack` & `tinpack-stub` CLI reference, MSI exit codes, and JSONL logging.
 6. **[[Delta Auto-Updater|Delta-Auto-Updater]]** — `tinpack keygen/release`, `releases.json` + Ed25519 `.sig` verification, `bsdiff+zstd` delta + full fallback, and `tinpack-updater.exe` CLI/JSON contract.
 7. **[[TinPack Studio|TinPack-Studio]]** — Visual GUI builder (`tinpack-studio.exe`), 6 editor tabs, live embedded Design B preview, Ed25519 key generation, 1-click `Setup.exe` build, and CLI flags.
-8. **[[Architecture and Roadmap|Architecture-and-Roadmap]]** — 7-crate structure, PE overlay binary format, `ActionJournal` rollback, Win32 integration, and M1–M5 roadmap (70/70 tests passing).
+8. **[[Architecture and Roadmap|Architecture-and-Roadmap]]** — 7-crate structure, PE overlay binary format, `ActionJournal` rollback, Win32 integration, and M1–M5 roadmap (71/71 tests passing).
 9. **[[Troubleshooting and FAQ|Troubleshooting-and-FAQ]]** — Restart Manager locks, WARP fallback, UAC elevation, downgrade guard, and snapshot integrity.
