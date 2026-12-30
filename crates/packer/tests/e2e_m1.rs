@@ -246,3 +246,104 @@ fn milestone1_full_lifecycle_e2e() {
         user_cfg
     );
 }
+
+#[test]
+fn standalone_uninstall_exe_self_deletes_and_clears_arp() {
+    let temp = tempfile::TempDir::new().unwrap();
+    let app_id = "com.example.e2e.selfdel";
+    let payload_dir = temp.path().join("payload");
+    fs::create_dir_all(&payload_dir).unwrap();
+    fs::write(payload_dir.join("app.txt"), b"hello-selfdel").unwrap();
+
+    let manifest_path = temp.path().join("tinpack.toml");
+    let manifest_toml = format!(
+        r#"
+[app]
+id = "{app_id}"
+name = "SelfDelApp"
+version = "1.0.0"
+publisher = "TinPackTest"
+
+[install]
+scope = "per_user"
+default_scope = "per_user"
+
+[[components]]
+id = "core"
+name_en = "Core"
+source = "payload"
+required = true
+default_selected = true
+"#
+    );
+    fs::write(&manifest_path, manifest_toml).unwrap();
+
+    let tinpack_exe = workspace_bin("tinpack");
+    let stub_exe = workspace_bin("tinpack-stub");
+    let setup_exe = temp.path().join("Setup.exe");
+    let build = Command::new(tinpack_exe)
+        .args([
+            "build",
+            "--manifest",
+            manifest_path.to_str().unwrap(),
+            "--stub",
+            stub_exe.to_str().unwrap(),
+            "--out",
+            setup_exe.to_str().unwrap(),
+        ])
+        .status()
+        .unwrap();
+    assert!(build.success());
+
+    let install_dir = temp.path().join("installed");
+    let inst = Command::new(&setup_exe)
+        .args(["/S", "--dir", install_dir.to_str().unwrap()])
+        .status()
+        .unwrap();
+    assert_eq!(inst.code(), Some(exit_code::SUCCESS));
+
+    let uninstall_exe = install_dir.join("uninstall.exe");
+    assert!(uninstall_exe.exists());
+
+    let arp_subkey = format!(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{app_id}");
+    assert!(
+        tinpack_core::win32::reg_read(
+            tinpack_core::win32::RegHive::Hkcu,
+            &arp_subkey,
+            "DisplayName"
+        )
+        .unwrap()
+        .is_some(),
+        "ARP entry should exist after install"
+    );
+
+    let uninst = Command::new(&uninstall_exe)
+        .args(["--uninstall", "--quiet"])
+        .status()
+        .unwrap();
+    assert_eq!(uninst.code(), Some(exit_code::SUCCESS));
+
+    assert!(
+        tinpack_core::win32::reg_read(
+            tinpack_core::win32::RegHive::Hkcu,
+            &arp_subkey,
+            "DisplayName"
+        )
+        .unwrap()
+        .is_none(),
+        "ARP entry should be deleted after uninstall"
+    );
+
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while (uninstall_exe.exists() || install_dir.exists()) && std::time::Instant::now() < deadline {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    assert!(
+        !uninstall_exe.exists(),
+        "standalone uninstall.exe should self-delete"
+    );
+    assert!(
+        !install_dir.exists(),
+        "empty install_dir should be pruned after self-delete"
+    );
+}

@@ -1,0 +1,57 @@
+[app]
+id = "jaon13.TinPack"
+name = "TinPack"
+version = "0.1.0"
+publisher = "jaon13"
+description_ko = "순수 Rust 네이티브 Windows 인스톨러, 타임머신 백업(.tpbak) 및 델타 자동 업데이터"
+description_en = "Pure-Rust native Windows installer, time-machine backup (.tpbak), and delta auto-updater"
+homepage = "https://jaon13.github.io/tinpack/"
+support_url = "https://github.com/jaon13/tinpack/issues"
+
+[install]
+scope = "selectable"
+default_scope = "per_user"
+default_dir_per_user = "${scope_local_app_data}\\TinPack"
+default_dir_per_machine = "${scope_program_files}\\TinPack"
+launch_exe = "tinpack-studio.exe"
+min_os_build = 19041
+required_space_mb = 40
+single_instance_mutex = "Global\\jaon13.TinPack.Setup"
+
+[branding]
+accent_color = "#2563EB"
+theme = "system"
+logo = ""
+
+[i18n]
+default_locale = "auto"
+supported = ["ko", "en"]
+
+[backup]
+enabled = true
+auto_before_upgrade = true
+auto_before_uninstall = false
+max_snapshots = 5
+
+[[components]]
+id = "core"
+name_ko = "TinPack 핵심 도구"
+name_en = "TinPack Core Suite"
+description_ko = "tinpack CLI, tinpack-studio, tinpack-updater, tinpack-stub 실행 파일"
+description_en = "tinpack CLI, tinpack-studio, tinpack-updater, and tinpack-stub binaries"
+source = "payload"
+required = true
+default_selected = true
+
+[[env]]
+scope = "auto"
+name = "PATH"
+mode = "append_path"
+value = "${install_dir}"
+
+[[shortcuts]]
+location = "start_menu"
+name = "TinPack Studio"
+target = "${install_dir}\\tinpack-studio.exe"
+working_dir = "${install_dir}"
+component = "core"

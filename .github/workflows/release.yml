@@ -1,0 +1,175 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag / version (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+      publish_release:
+        description: "Upload/update GitHub Release assets for the specified tag"
+        required: false
+        type: boolean
+        default: false
+      publish_winget:
+        description: "Also submit a WinGet package update PR to microsoft/winget-pkgs"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-windows:
+    name: Build & package Windows release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version tag
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if (-not $tag) { throw "Could not resolve release tag" }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Resolved release tag: $tag"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace unit & E2E tests
+        run: cargo test --workspace
+
+      - name: Build release binaries (+crt-static)
+        shell: pwsh
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: cargo build --release --workspace
+
+      - name: Package self-extracting Setup.exe, Portable ZIP & SHA256SUMS
+        run: python scripts/build_release.py --version "${{ steps.meta.outputs.tag }}" --skip-build --out-dir dist
+
+      - name: Smoke test silent install, ARP & QuietUninstallString
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $ver = $tag.TrimStart('v', 'V')
+          $setup = Join-Path $PWD "dist\tinpack-$tag-x86_64-pc-windows-msvc-setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "tinpack-smoke-install"
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+
+          Write-Host "Installing $setup -> $installDir"
+          $p = Start-Process -FilePath $setup -ArgumentList @("/S", "--scope", "per_user", "--dir", "`"$installDir`"") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Silent install failed with exit code $($p.ExitCode)" }
+
+          foreach ($bin in @("tinpack.exe", "tinpack-stub.exe", "tinpack-updater.exe", "tinpack-studio.exe", "uninstall.exe")) {
+            $bp = Join-Path $installDir $bin
+            if (-not (Test-Path $bp)) { throw "Missing installed binary: $bp" }
+          }
+
+          $arpPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\jaon13.TinPack"
+          $arp = Get-ItemProperty -Path $arpPath
+          if ($arp.DisplayName -ne "TinPack") { throw "Unexpected DisplayName: $($arp.DisplayName)" }
+          if ($arp.DisplayVersion -ne $ver) { throw "Unexpected DisplayVersion: $($arp.DisplayVersion)" }
+          if ($arp.Publisher -ne "jaon13") { throw "Unexpected Publisher: $($arp.Publisher)" }
+          if (-not $arp.QuietUninstallString) { throw "Missing QuietUninstallString" }
+
+          Write-Host "Running QuietUninstallString: $($arp.QuietUninstallString)"
+          if ($arp.QuietUninstallString -match '^"([^"]+)"\s*(.*)$') {
+            $uExe = $matches[1]
+            $uArgs = $matches[2]
+          } else {
+            throw "Unexpected QuietUninstallString format: $($arp.QuietUninstallString)"
+          }
+          $up = Start-Process -FilePath $uExe -ArgumentList $uArgs -Wait -PassThru
+          if ($up.ExitCode -ne 0) { throw "Quiet uninstall failed with exit code $($up.ExitCode)" }
+
+          if (Test-Path $arpPath) { throw "ARP entry still present after uninstall" }
+
+          $deadline = (Get-Date).AddSeconds(10)
+          while ((Test-Path $installDir) -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Milliseconds 200
+          }
+          if (Test-Path $installDir) { throw "Install directory still exists after uninstall self-delete: $installDir" }
+          Write-Host "Silent install/ARP/uninstall smoke test PASSED!"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tinpack-release-${{ steps.meta.outputs.tag }}
+          path: |
+            dist/tinpack-*-setup.exe
+            dist/tinpack-*.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: TinPack ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/tinpack-*-setup.exe
+            dist/tinpack-*.zip
+            dist/SHA256SUMS
+
+  publish-winget:
+    name: Submit WinGet update PR
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_winget)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check WinGet readiness
+        id: check
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WINGET_TOKEN}" ]; then
+            echo "NOTICE: WINGET_TOKEN secret is not configured; skipping WinGet PR submission."
+            echo "ready=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          HTTP_STATUS="$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "User-Agent: tinpack-release-ci" \
+            "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/j/jaon13/TinPack")"
+          if [ "${HTTP_STATUS}" != "200" ]; then
+            echo "NOTICE: jaon13.TinPack is not yet merged in microsoft/winget-pkgs (HTTP ${HTTP_STATUS}). Merge initial PR first, then re-run with publish_winget=true."
+            echo "ready=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "ready=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Open WinGet package update PR
+        if: steps.check.outputs.ready == 'true'
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: jaon13.TinPack
+          release-tag: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          installers-regex: '-setup\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}

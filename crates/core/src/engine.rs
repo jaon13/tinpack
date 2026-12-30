@@ -908,9 +908,19 @@ pub fn run_uninstall_with_options(
     let mut actions: Vec<Box<dyn Action>> = Vec::new();
     actions.push(Box::new(RemoveReceiptAction));
 
+    let current_exe = std::env::current_exe().ok();
+    let mut self_delete_target: Option<PathBuf> = None;
+
     for rec in &receipt.files {
         let target = install_dir.join(&rec.rel_path);
         if !target.exists() {
+            continue;
+        }
+        if current_exe
+            .as_deref()
+            .is_some_and(|cur| is_same_executable_path(cur, &target))
+        {
+            self_delete_target = Some(target);
             continue;
         }
         if rec.preserve_if_modified {
@@ -1055,6 +1065,11 @@ pub fn run_uninstall_with_options(
 
     if !dry_run {
         prune_empty_dirs(install_dir);
+        if let Some(target) = self_delete_target
+            && let Err(err) = win32::spawn_self_delete_helper(&target)
+        {
+            logger.warn(&format!("deferred self-delete helper skipped: {err}"));
+        }
     }
 
     Ok(EngineResult {
@@ -1574,6 +1589,17 @@ fn build_command_line(target: &str, args: &[String]) -> String {
         }
     }
     parts.join(" ")
+}
+
+fn is_same_executable_path(a: &Path, b: &Path) -> bool {
+    let ca = fs::canonicalize(a).unwrap_or_else(|_| a.to_path_buf());
+    let cb = fs::canonicalize(b).unwrap_or_else(|_| b.to_path_buf());
+    if cfg!(windows) {
+        ca.to_string_lossy()
+            .eq_ignore_ascii_case(&cb.to_string_lossy())
+    } else {
+        ca == cb
+    }
 }
 
 fn discover_sqlite_files(root: &Path) -> Vec<PathBuf> {
