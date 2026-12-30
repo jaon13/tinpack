@@ -61,6 +61,9 @@ jobs:
       - name: Clippy (-D warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      - name: Build debug binaries for E2E tests
+        run: cargo build --workspace --bins
+
       - name: Run workspace unit & E2E tests
         run: cargo test --workspace
 
