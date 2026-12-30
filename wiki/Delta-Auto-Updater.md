@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Delta-Auto-Updater-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Delta-Auto-Updater-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Delta-Auto-Updater-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Delta-Auto-Updater-ja">日本語</a></p>
+
 # Delta Auto-Updater
 
 TinPack ships a complete static-feed, Ed25519-verified, `bsdiff+zstd` delta auto-update pipeline in `crates/update` (`tinpack-update`), exposed through **`tinpack.exe` (`keygen`, `release`, `build --updater`)** and the standalone **`tinpack-updater.exe`** CLI/JSON sidecar runtime.

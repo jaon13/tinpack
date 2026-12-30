@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Time-Machine-Backup-and-Restore-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Time-Machine-Backup-and-Restore-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Time-Machine-Backup-and-Restore-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Time-Machine-Backup-and-Restore-ja">日本語</a></p>
+
 # Time-Machine Backup and Restore (`.tpbak`)
 
 For desktop apps, workstations, and offline PCs alike, TinPack includes an optional **time-machine snapshot engine** (`crates/core/src/backup.rs`) that captures app files, user data, configs, and live SQLite databases in a single verified archive.

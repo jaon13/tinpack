@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Troubleshooting-and-FAQ-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Troubleshooting-and-FAQ-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Troubleshooting-and-FAQ-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Troubleshooting-and-FAQ-ja">日本語</a></p>
+
 # Troubleshooting and FAQ
 
 ### 1. GUI fails to open or crashes on a VM / headless PC without a GPU driver

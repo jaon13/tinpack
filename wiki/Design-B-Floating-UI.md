@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ja">日本語</a></p>
+
 # Design B Floating UI (`crates/ui`)
 
 TinPack ships a pure-Rust **`egui`/`eframe` 0.31** desktop interface (`tinpack-ui`) using the **Design B: Aura Orb & Spatial Sheet** layout. It avoids heavyweight browser runtimes (zero WebView2, zero Electron) and launches straight from the single `Setup.exe` binary.

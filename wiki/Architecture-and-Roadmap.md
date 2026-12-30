@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Architecture-and-Roadmap-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Architecture-and-Roadmap-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Architecture-and-Roadmap-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Architecture-and-Roadmap-ja">日本語</a></p>
+
 # Architecture and Roadmap
 
 TinPack is structured as a modular Rust workspace (`edition = "2024"`, `resolver = "3"`, `license = "MIT OR Apache-2.0"`).

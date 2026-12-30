@@ -1,10 +1,44 @@
-# Welcome to the TinPack Wiki
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Home-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Home-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Home-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Home-ja">日本語</a></p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/assets/tinpack.svg" width="96" height="96" alt="TinPack sealed box icon" />
+</p>
+
+<h1 align="center">TinPack</h1>
+
+<p align="center">
+  <strong>Pure-Rust native Windows standard installer, time-machine backup (<code>.tpbak</code>), and delta auto-updater</strong><br />
+  Single self-extracting <code>Setup.exe</code> · 5-format config deep-merge · SQLite WAL-safe migrations · Floating Design B UI · <code>TinPack Studio</code>
+</p>
+
+<p align="center">
+  <a href="https://github.com/jaon13/tinpack/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-f59e0b?style=flat-square" alt="License" /></a>
+  <a href="https://jaon13.github.io/tinpack/"><img src="https://img.shields.io/badge/site-GitHub%20Pages-6366f1?style=flat-square" alt="Official Site" /></a>
+  <img src="https://img.shields.io/badge/built%20with-Rust-0ea5e9?style=flat-square" alt="Built with Rust" />
+</p>
+
+<p align="center">
+  <a href="https://jaon13.github.io/tinpack/"><strong>Official Site</strong></a> ·
+  <a href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring"><strong>Quickstart</strong></a> ·
+  <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI"><strong>Design B UI</strong></a> ·
+  <a href="https://github.com/jaon13/tinpack/wiki/Delta-Auto-Updater"><strong>Delta Updater</strong></a> ·
+  <a href="https://github.com/jaon13/tinpack/wiki/TinPack-Studio"><strong>TinPack Studio</strong></a> ·
+  <a href="https://github.com/jaon13/tinpack/wiki/Architecture-and-Roadmap"><strong>Architecture</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/Fm0Mc_HBOAE">
+    <img src="https://img.youtube.com/vi/Fm0Mc_HBOAE/maxresdefault.jpg" width="680" alt="Watch TinPack 24s launch demo on YouTube" />
+  </a>
+  <br />
+  <sub>🎬 <strong>24s Launch Demo:</strong> <a href="https://youtu.be/Fm0Mc_HBOAE"><strong>English</strong></a> · <a href="https://youtu.be/WAKdZBBhHw4"><strong>한국어</strong></a></sub>
+</p>
+
+---
 
 **TinPack** is a from-scratch native Windows standard installer, time-machine backup (`.tpbak`), and delta auto-updater written in **pure Rust** — the sibling utility to [tinbox](https://github.com/jaon13/tinbox).
 
 It packages applications into a **single self-extracting `Setup.exe`** via a PE overlay container (`TNPK` footer, CRC32 + SHA-256), deep-merges **5 configuration formats** without losing user settings, runs **WAL-safe SQLite migrations** with a unified 3-tab **Pre-Flight Diff**, saves tamper-checked **`.tpbak` snapshots**, and presents a floating **Design B (Aura Orb & Spatial Sheet)** native `egui`/`eframe` UI with **zero external runtime dependencies**.
-
-**Watch the 24s Demo:** [English (YouTube)](https://youtu.be/Fm0Mc_HBOAE) · [한국어 (YouTube)](https://youtu.be/WAKdZBBhHw4)
 
 ---
 

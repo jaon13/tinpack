@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/TinPack-Studio-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/TinPack-Studio-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/TinPack-Studio-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/TinPack-Studio-ja">日本語</a></p>
+
 # TinPack Studio
 
 **TinPack Studio** (`tinpack-studio.exe`, `crates/studio`) is the pure-Rust visual GUI builder for authoring `tinpack.toml`, previewing your installer live inside an embedded **Design B (Aura Orb & Spatial Sheet)** stage, generating Ed25519 release signing keys, and building a single self-extracting `Setup.exe` in one click.

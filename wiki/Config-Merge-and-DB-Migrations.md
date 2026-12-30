@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Config-Merge-and-DB-Migrations-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Config-Merge-and-DB-Migrations-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Config-Merge-and-DB-Migrations-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Config-Merge-and-DB-Migrations-ja">日本語</a></p>
+
 # Config Merge and DB Migrations
 
 Desktop applications and workstations rarely start from a blank slate during an upgrade. TinPack provides **format-aware deep merging** for configuration files, **WAL-safe SQLite migrations**, and a unified **3-tab Pre-Flight Diff** (`ChangePreview`) before touching disk.

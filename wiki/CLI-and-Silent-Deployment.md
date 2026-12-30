@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/CLI-and-Silent-Deployment-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/CLI-and-Silent-Deployment-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/CLI-and-Silent-Deployment-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/CLI-and-Silent-Deployment-ja">日本語</a></p>
+
 # CLI and Silent Deployment
 
 TinPack separates authoring (`tinpack.exe`) from installation/maintenance runtime (`tinpack-stub.exe` / packed `Setup.exe`).

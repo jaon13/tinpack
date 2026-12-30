@@ -1,3 +1,5 @@
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring-ja">日本語</a></p>
+
 # Quickstart and Authoring
 
 This guide walks through building TinPack from source, authoring a `tinpack.toml` manifest, and producing a single self-extracting `Setup.exe` without recompiling the stub executable.
