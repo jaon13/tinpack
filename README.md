@@ -10,8 +10,7 @@ Dual-licensed under **`MIT OR Apache-2.0`** · **Windows 10/11 (x64)** · **Pure
 
 [![TinPack 24s Launch Video](docs/screenshots/tinpack-thumb-en.png)](https://youtu.be/Fm0Mc_HBOAE)
 
-- **English (24s, 1080p60):** [https://youtu.be/Fm0Mc_HBOAE](https://youtu.be/Fm0Mc_HBOAE)
-- **한국어 (24초, 1080p60):** [https://youtu.be/WAKdZBBhHw4](https://youtu.be/WAKdZBBhHw4)
+- **Watch (24s, 1080p60):** [English](https://youtu.be/Fm0Mc_HBOAE) · [한국어](https://youtu.be/WAKdZBBhHw4)
 
 ---
 
