@@ -484,7 +484,7 @@ fn send(tx: &Sender<WorkerEvent>, ev: WorkerEvent) {
     }
 }
 
-pub(crate) fn demo_change_preview(to_version: &str) -> ChangePreview {
+pub fn demo_change_preview(to_version: &str) -> ChangePreview {
     use tinpack_core::config_merge::{ConfigDiffEntry, ConfigDiffKind};
     use tinpack_core::db_migrate::{DbDiffEntry, DbDiffKind};
     use tinpack_core::diff::{ChangeSummaryCounts, FileDiffEntry, FileDiffKind};

@@ -72,10 +72,20 @@ flowchart LR
 |---|---|---|
 | ![TinPack Install Light](docs/screenshots/en/light/ui_install.png) | ![TinPack Backup Light](docs/screenshots/en/light/ui_backup.png) | ![TinPack Diff Light](docs/screenshots/en/light/ui_diff.png) |
 
+## TinPack Studio Preview (`tinpack-studio.exe`)
+
+Visual authoring GUI for `tinpack.toml` with 6 editor tabs, a live embedded Design B preview (`Fresh` / `Installed` / `Orb`), built-in Ed25519 key generation, and 1-click `Setup.exe` packing.
+
+| App & Branding (Dark) | Auto-Update (Dark) |
+|---|---|
+| ![TinPack Studio Branding Dark](docs/screenshots/studio/en/dark/studio_branding.png) | ![TinPack Studio Update Dark](docs/screenshots/studio/en/dark/studio_update.png) |
+| **Build & TOML (Dark)** | **Auto-Update (Light)** |
+| ![TinPack Studio Build Dark](docs/screenshots/studio/en/dark/studio_build.png) | ![TinPack Studio Update Light](docs/screenshots/studio/en/light/studio_update.png) |
+
 ## Quickstart
 
 ```powershell
-# Build & verify the workspace
+# Build & verify the 7-crate workspace (70/70 tests)
 cargo build --workspace
 cargo test --workspace
 
@@ -83,10 +93,11 @@ cargo test --workspace
 .\target\debug\tinpack.exe init --dir .\my-app --name MyProduct
 .\target\debug\tinpack.exe validate --manifest .\my-app\tinpack.toml
 
-# 2. Pack a single self-extracting Setup.exe (optional --sign-cmd)
+# 2. Pack a single self-extracting Setup.exe (optional --updater and --sign-cmd)
 .\target\debug\tinpack.exe build `
   --manifest .\my-app\tinpack.toml `
   --stub .\target\debug\tinpack-stub.exe `
+  --updater .\target\debug\tinpack-updater.exe `
   --out .\dist\MyProduct-Setup-1.0.0.exe
 
 # 3. Preview the Design B UI without touching disk
@@ -97,21 +108,49 @@ cargo test --workspace
 .\dist\MyProduct-Setup-1.0.0.exe --diff --dir "C:\Apps\MyProduct"
 .\dist\MyProduct-Setup-1.0.0.exe /S --dir "C:\Apps\MyProduct" --close-apps
 .\dist\MyProduct-Setup-1.0.0.exe --backup --dir "C:\Apps\MyProduct" --backup-tag "golden" --backup-lock
+
+# 5. Ed25519 keypair & signed bsdiff+zstd delta release
+.\target\debug\tinpack.exe keygen --out .\keys
+.\target\debug\tinpack.exe release `
+  --manifest .\my-app\tinpack.toml `
+  --stub .\target\debug\tinpack-stub.exe `
+  --updater .\target\debug\tinpack-updater.exe `
+  --prev-dir .\releases\v1.0.0 `
+  --prev-version 1.0.0 `
+  --sign-key .\keys\release.key `
+  --out .\feed `
+  --channel stable `
+  --notes-en "Stability improvements and delta update support"
+
+# 6. Check, preview, stage, apply, rollback & manage .tpbak via tinpack-updater.exe
+.\target\debug\tinpack-updater.exe check --dir "C:\Apps\MyProduct" --source "https://updates.example.com/myproduct" --json
+.\target\debug\tinpack-updater.exe diff --dir "C:\Apps\MyProduct" --source "https://updates.example.com/myproduct" --json
+.\target\debug\tinpack-updater.exe stage --dir "C:\Apps\MyProduct" --source "https://updates.example.com/myproduct" --json
+.\target\debug\tinpack-updater.exe apply --dir "C:\Apps\MyProduct" --now --relaunch --json
+.\target\debug\tinpack-updater.exe rollback --dir "C:\Apps\MyProduct" --json
+.\target\debug\tinpack-updater.exe backup list --dir "C:\Apps\MyProduct" --json
+
+# 7. Launch TinPack Studio visual builder
+.\target\debug\tinpack-studio.exe --open .\my-app\tinpack.toml --lang en --theme dark
 ```
 
 ## Milestone Roadmap
+
+All 5 milestones (**M1–M5**) are **Done** across a **7-crate workspace** with **70/70 tests** passing.
 
 | Milestone | Status | Scope |
 |---|---|---|
 | **M1** | Done | Workspace foundation, `tinpack.toml`, `TNPK` single-EXE overlay, `ActionJournal`, silent CLI lifecycle |
 | **M2** | Done | 5-format config deep-merge, SQLite WAL-safe migrations, `.tpbak` backup/restore, `ChangePreview` diff, Win32 integration |
 | **M3** | Done | Design B floating `egui`/`eframe` UI (`Aura Orb` & `420×468` `Spatial Sheet`), adaptive dock, native Explorer picker, Dark/Light & KO/EN, WARP fallback |
-| **M4** | Planned | `crates/update` (`bsdiff+zstd` + Ed25519 static feeds), `crates/updater` (`tinpack-updater.exe`), `tinpack keygen/release` |
-| **M5** | Planned | `crates/studio` (`TinPack Studio` visual GUI builder) |
+| **M4** | Done | `crates/update` (`bsdiff+zstd` + Ed25519 static feeds), `crates/updater` (`tinpack-updater.exe`), `tinpack keygen/release` |
+| **M5** | Done | `crates/studio` (`TinPack Studio` visual GUI builder with live embedded Design B preview & 1-click `Setup.exe` build) |
 
 ## Documentation & Links
 
 - **[Official Site (GitHub Pages)](https://jaon13.github.io/tinpack/)** — Interactive bilingual showcase & docs hub (`site/`)
-- **[Wiki](wiki/Home.md)** — Full authoring, UI, merge/migration, backup, CLI, architecture, and troubleshooting guides
+- **[Wiki](wiki/Home.md)** — Full authoring, UI, merge/migration, backup, CLI, delta auto-updater, Studio, architecture, and troubleshooting guides
+  - [Delta Auto-Updater](wiki/Delta-Auto-Updater.md) — `tinpack keygen/release`, Ed25519 signed static feeds, `bsdiff+zstd` delta + full fallback, and `tinpack-updater.exe` CLI/JSON contract
+  - [TinPack Studio](wiki/TinPack-Studio.md) — Visual GUI builder, 6 editor tabs, live Design B preview, Ed25519 keygen, and 1-click `Setup.exe` packaging
 - **[Architecture Specification](docs/SPEC.md)** — Detailed design specification
 - **Sibling Remotion Launch Video**: `..\TinPack-video` (EN & KO `1080p60` + Social Preview `1280×640`)

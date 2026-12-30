@@ -16,6 +16,12 @@ use tinpack_core::container::{
     verify_payload_sha256,
 };
 use tinpack_core::{Result, TinPackError, TinPackManifest};
+use tinpack_update::crypto::{load_key_b64, sign_bytes, write_keypair_files};
+use tinpack_update::delta::{create_delta_archive, create_full_archive, sha256_file};
+use tinpack_update::feed::{
+    DELTA_ALGO_BSDIFF_ZSTD, DeltaArtifact, FEED_FILENAME, FEED_SCHEMA_VERSION, FEED_SIG_FILENAME,
+    ReleaseArtifact, ReleaseFeed, utc_now_rfc3339,
+};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -52,6 +58,9 @@ enum Commands {
         manifest: PathBuf,
         #[arg(long)]
         stub: PathBuf,
+        /// Optional sidecar updater executable (`tinpack-updater.exe`) to bundle.
+        #[arg(long)]
+        updater: Option<PathBuf>,
         #[arg(long)]
         out: PathBuf,
         #[arg(long, default_value_t = 6)]
@@ -59,6 +68,39 @@ enum Commands {
         #[arg(long)]
         skip_uninstall_stub: bool,
         /// External signing command template (falls back to `manifest.signing.command_env`).
+        #[arg(long)]
+        sign_cmd: Option<String>,
+    },
+    /// Generate an Ed25519 release signing key pair (`release.key` and `release.pub`).
+    Keygen {
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Build a signed static update release (Setup EXE, full archive, optional delta, feed + .sig).
+    Release {
+        #[arg(long, default_value = "tinpack.toml")]
+        manifest: PathBuf,
+        #[arg(long)]
+        stub: PathBuf,
+        #[arg(long)]
+        updater: Option<PathBuf>,
+        #[arg(long)]
+        prev_dir: Option<PathBuf>,
+        #[arg(long)]
+        prev_version: Option<String>,
+        #[arg(long)]
+        sign_key: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, default_value = "stable")]
+        channel: String,
+        #[arg(long, default_value = "")]
+        notes_ko: String,
+        #[arg(long, default_value = "")]
+        notes_en: String,
+        #[arg(long, default_value_t = 6)]
+        level: i32,
+        /// External Authenticode signing command template (falls back to `manifest.signing.command_env`).
         #[arg(long)]
         sign_cmd: Option<String>,
     },
@@ -81,14 +123,15 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(cli: Cli) -> Result<()> {
+fn run(cli: Cli) -> std::result::Result<(), String> {
     match cli.command {
-        Commands::Init { dir, name } => cmd_init(&dir, &name),
-        Commands::Validate { manifest } => cmd_validate(&manifest),
-        Commands::Schema { out } => cmd_schema(out.as_deref()),
+        Commands::Init { dir, name } => cmd_init(&dir, &name).map_err(|e| e.to_string()),
+        Commands::Validate { manifest } => cmd_validate(&manifest).map_err(|e| e.to_string()),
+        Commands::Schema { out } => cmd_schema(out.as_deref()).map_err(|e| e.to_string()),
         Commands::Build {
             manifest,
             stub,
+            updater,
             out,
             level,
             skip_uninstall_stub,
@@ -96,12 +139,44 @@ fn run(cli: Cli) -> Result<()> {
         } => cmd_build(
             &manifest,
             &stub,
+            updater.as_deref(),
             &out,
             level,
             !skip_uninstall_stub,
             sign_cmd.as_deref(),
-        ),
-        Commands::Inspect { setup_exe, json } => cmd_inspect(&setup_exe, json),
+        )
+        .map_err(|e| e.to_string()),
+        Commands::Keygen { out } => cmd_keygen(&out),
+        Commands::Release {
+            manifest,
+            stub,
+            updater,
+            prev_dir,
+            prev_version,
+            sign_key,
+            out,
+            channel,
+            notes_ko,
+            notes_en,
+            level,
+            sign_cmd,
+        } => cmd_release(ReleaseArgs {
+            manifest_path: &manifest,
+            stub_path: &stub,
+            updater_path: updater.as_deref(),
+            prev_dir: prev_dir.as_deref(),
+            prev_version: prev_version.as_deref(),
+            sign_key_path: &sign_key,
+            out_dir: &out,
+            channel: &channel,
+            notes_ko: &notes_ko,
+            notes_en: &notes_en,
+            level,
+            sign_cmd_override: sign_cmd.as_deref(),
+        }),
+        Commands::Inspect { setup_exe, json } => {
+            cmd_inspect(&setup_exe, json).map_err(|e| e.to_string())
+        }
     }
 }
 
@@ -179,9 +254,25 @@ fn cmd_schema(out: Option<&Path>) -> Result<()> {
     Ok(())
 }
 
+struct ReleaseArgs<'a> {
+    manifest_path: &'a Path,
+    stub_path: &'a Path,
+    updater_path: Option<&'a Path>,
+    prev_dir: Option<&'a Path>,
+    prev_version: Option<&'a str>,
+    sign_key_path: &'a Path,
+    out_dir: &'a Path,
+    channel: &'a str,
+    notes_ko: &'a str,
+    notes_en: &'a str,
+    level: i32,
+    sign_cmd_override: Option<&'a str>,
+}
+
 fn cmd_build(
     manifest_path: &Path,
     stub_path: &Path,
+    updater_path: Option<&Path>,
     out_path: &Path,
     level: i32,
     embed_uninstall_stub: bool,
@@ -234,6 +325,39 @@ fn cmd_build(
         )?;
     }
 
+    let mut has_updater = manifest.update.enabled && manifest.update.install_updater_sidecar;
+    if let Some(updater_exe) = updater_path {
+        if !updater_exe.is_file() {
+            return Err(TinPackError::ManifestInvalid(format!(
+                "updater executable not found: {}",
+                updater_exe.display()
+            )));
+        }
+        let already_present = collected
+            .iter()
+            .any(|f| f.rel_path.eq_ignore_ascii_case("tinpack-updater.exe"));
+        if !already_present {
+            let target_comp = manifest
+                .components
+                .iter()
+                .find(|c| c.required)
+                .or_else(|| manifest.components.first())
+                .map(|c| c.id.clone())
+                .ok_or_else(|| {
+                    TinPackError::ManifestInvalid(
+                        "at least one component is required to bundle updater".to_owned(),
+                    )
+                })?;
+            collected.push(ArchiveFileSpec {
+                rel_path: "tinpack-updater.exe".to_owned(),
+                disk_path: updater_exe.to_path_buf(),
+                component: target_comp,
+                preserve_if_modified: false,
+            });
+        }
+        has_updater = true;
+    }
+
     let aux_files = collect_auxiliary_files(&manifest, base_dir)?;
 
     let tmp_dir = tempfile::tempdir().map_err(|e| TinPackError::io(out_path, e))?;
@@ -265,7 +389,7 @@ fn cmd_build(
         level,
     )?;
     let mut flags = 0u32;
-    if manifest.update.enabled && manifest.update.install_updater_sidecar {
+    if has_updater {
         flags |= FLAG_HAS_UPDATER;
     }
     if !manifest.prerequisites.is_empty() {
@@ -288,6 +412,183 @@ fn cmd_build(
         footer.payload_sha256_hex()
     );
     Ok(())
+}
+
+fn cmd_keygen(out_dir: &Path) -> std::result::Result<(), String> {
+    let (pair, key_path, pub_path) = write_keypair_files(out_dir).map_err(|e| e.to_string())?;
+    println!("secret key: {}", key_path.display());
+    println!("public key: {}", pub_path.display());
+    println!("public_key_ed25519 = \"{}\"", pair.public_b64);
+    Ok(())
+}
+
+fn cmd_release(args: ReleaseArgs<'_>) -> std::result::Result<(), String> {
+    if args.prev_dir.is_some() != args.prev_version.is_some() {
+        return Err("--prev-dir and --prev-version must be supplied together".to_owned());
+    }
+
+    let secret_b64 = load_key_b64(args.sign_key_path).map_err(|e| e.to_string())?;
+    let manifest = load_manifest(args.manifest_path).map_err(|e| e.to_string())?;
+    let base_dir = args
+        .manifest_path
+        .parent()
+        .unwrap_or_else(|| Path::new("."));
+    let version = manifest.app.version.clone();
+    let safe_name = sanitize_artifact_name(&manifest.app.name);
+
+    let version_dir = args.out_dir.join(&version);
+    fs::create_dir_all(&version_dir)
+        .map_err(|e| format!("create {}: {e}", version_dir.display()))?;
+
+    // 1. Build single-EXE Setup-<version>.exe
+    let setup_exe = args.out_dir.join(format!("Setup-{version}.exe"));
+    cmd_build(
+        args.manifest_path,
+        args.stub_path,
+        args.updater_path,
+        &setup_exe,
+        args.level,
+        true,
+        args.sign_cmd_override,
+    )
+    .map_err(|e| e.to_string())?;
+
+    // 2. Stage component payload files cleanly into a temp directory
+    let stage_tmp = tempfile::tempdir().map_err(|e| format!("create temp dir: {e}"))?;
+    let preserve_targets = BTreeSet::new();
+    let mut collected = Vec::new();
+    for comp in &manifest.components {
+        let src_dir = base_dir.join(&comp.source);
+        if !src_dir.is_dir() {
+            return Err(format!(
+                "component '{}' source directory not found: {}",
+                comp.id,
+                src_dir.display()
+            ));
+        }
+        collect_files_recursive(
+            &src_dir,
+            &src_dir,
+            &comp.id,
+            &preserve_targets,
+            &mut collected,
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    for spec in &collected {
+        let dest = stage_tmp.path().join(&spec.rel_path);
+        if let Some(parent) = dest.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            fs::create_dir_all(parent).map_err(|e| format!("create {}: {e}", parent.display()))?;
+        }
+        fs::copy(&spec.disk_path, &dest).map_err(|e| {
+            format!(
+                "copy {} -> {}: {e}",
+                spec.disk_path.display(),
+                dest.display()
+            )
+        })?;
+    }
+
+    // 3. Full release archive
+    let full_filename = format!("{safe_name}-{version}-full.tar.zst");
+    let full_path = version_dir.join(&full_filename);
+    let full_count =
+        create_full_archive(stage_tmp.path(), &full_path, args.level).map_err(|e| e.to_string())?;
+    let full_sha256 = sha256_file(&full_path).map_err(|e| e.to_string())?;
+    let full_size = fs::metadata(&full_path)
+        .map_err(|e| format!("stat {}: {e}", full_path.display()))?
+        .len();
+
+    // 4. Optional bsdiff+zstd delta archive
+    let mut deltas = Vec::new();
+    if let (Some(prev_dir), Some(prev_version)) = (args.prev_dir, args.prev_version) {
+        if !prev_dir.is_dir() {
+            return Err(format!(
+                "previous release directory not found: {}",
+                prev_dir.display()
+            ));
+        }
+        let delta_filename = format!("delta-{prev_version}-to-{version}.tar.zst");
+        let delta_path = version_dir.join(&delta_filename);
+        create_delta_archive(
+            prev_dir,
+            stage_tmp.path(),
+            prev_version,
+            &version,
+            &delta_path,
+            args.level,
+        )
+        .map_err(|e| e.to_string())?;
+        let delta_sha256 = sha256_file(&delta_path).map_err(|e| e.to_string())?;
+        let delta_size = fs::metadata(&delta_path)
+            .map_err(|e| format!("stat {}: {e}", delta_path.display()))?
+            .len();
+        deltas.push(DeltaArtifact {
+            from_version: prev_version.to_owned(),
+            algo: DELTA_ALGO_BSDIFF_ZSTD.to_owned(),
+            url: format!("{version}/{delta_filename}"),
+            sha256: delta_sha256,
+            size: delta_size,
+        });
+    }
+
+    // 5. Write releases.json and Ed25519 detached releases.json.sig
+    let feed = ReleaseFeed {
+        schema_version: FEED_SCHEMA_VERSION,
+        app_id: manifest.app.id,
+        channel: args.channel.to_owned(),
+        latest_version: version.clone(),
+        published_at_utc: utc_now_rfc3339(),
+        min_supported_version: args.prev_version.unwrap_or(&version).to_owned(),
+        notes_ko: args.notes_ko.to_owned(),
+        notes_en: args.notes_en.to_owned(),
+        full: ReleaseArtifact {
+            url: format!("{version}/{full_filename}"),
+            sha256: full_sha256,
+            size: full_size,
+        },
+        deltas,
+    };
+    feed.validate().map_err(|e| e.to_string())?;
+
+    let feed_bytes = serde_json::to_vec_pretty(&feed).map_err(|e| e.to_string())?;
+    let feed_path = args.out_dir.join(FEED_FILENAME);
+    fs::write(&feed_path, &feed_bytes)
+        .map_err(|e| format!("write {}: {e}", feed_path.display()))?;
+
+    let sig_b64 = sign_bytes(&secret_b64, &feed_bytes).map_err(|e| e.to_string())?;
+    let sig_path = args.out_dir.join(FEED_SIG_FILENAME);
+    fs::write(&sig_path, &sig_b64).map_err(|e| format!("write {}: {e}", sig_path.display()))?;
+
+    println!(
+        "released v{version}: setup={}, full={} ({full_count} file(s), {full_size} bytes), deltas={}, feed={}",
+        setup_exe.display(),
+        full_path.display(),
+        feed.deltas.len(),
+        feed_path.display()
+    );
+    Ok(())
+}
+
+fn sanitize_artifact_name(raw: &str) -> String {
+    let cleaned: String = raw
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let trimmed = cleaned.trim_matches('_');
+    if trimmed.is_empty() {
+        "app".to_owned()
+    } else {
+        trimmed.to_owned()
+    }
 }
 
 fn collect_auxiliary_files(

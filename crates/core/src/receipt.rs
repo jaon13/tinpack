@@ -83,6 +83,12 @@ pub struct InstallReceipt {
     pub associations: Vec<String>,
     #[serde(default)]
     pub autostarts: Vec<RecordedAutostart>,
+    #[serde(default)]
+    pub update_feed_url: Option<String>,
+    #[serde(default)]
+    pub update_channel: Option<String>,
+    #[serde(default)]
+    pub update_public_key_ed25519: Option<String>,
 }
 
 impl InstallReceipt {
@@ -115,6 +121,9 @@ impl InstallReceipt {
             shortcuts: Vec::new(),
             associations: Vec::new(),
             autostarts: Vec::new(),
+            update_feed_url: None,
+            update_channel: None,
+            update_public_key_ed25519: None,
         }
     }
 
@@ -163,6 +172,27 @@ impl InstallReceipt {
     #[must_use]
     pub fn with_autostarts(mut self, autostarts: Vec<RecordedAutostart>) -> Self {
         self.autostarts = autostarts;
+        self
+    }
+
+    #[must_use]
+    pub fn with_update_feed_url(mut self, update_feed_url: Option<String>) -> Self {
+        self.update_feed_url = update_feed_url;
+        self
+    }
+
+    #[must_use]
+    pub fn with_update_channel(mut self, update_channel: Option<String>) -> Self {
+        self.update_channel = update_channel;
+        self
+    }
+
+    #[must_use]
+    pub fn with_update_public_key_ed25519(
+        mut self,
+        update_public_key_ed25519: Option<String>,
+    ) -> Self {
+        self.update_public_key_ed25519 = update_public_key_ed25519;
         self
     }
 
@@ -339,6 +369,9 @@ mod tests {
         assert!(receipt.shortcuts.is_empty());
         assert!(receipt.associations.is_empty());
         assert!(receipt.autostarts.is_empty());
+        assert_eq!(receipt.update_feed_url, None);
+        assert_eq!(receipt.update_channel, None);
+        assert_eq!(receipt.update_public_key_ed25519, None);
     }
 
     #[test]
@@ -372,7 +405,10 @@ mod tests {
             id: "m2_run".to_owned(),
             scope: "machine".to_owned(),
             name: "M2 Suite".to_owned(),
-        }]);
+        }])
+        .with_update_feed_url(Some("https://updates.example.com/releases.json".to_owned()))
+        .with_update_channel(Some("stable".to_owned()))
+        .with_update_public_key_ed25519(Some("dGVzdHB1YmtleQ==".to_owned()));
 
         let json = serde_json::to_string(&receipt).unwrap();
         let parsed: InstallReceipt = serde_json::from_str(&json).unwrap();
@@ -387,5 +423,14 @@ mod tests {
         assert_eq!(parsed.shortcuts, vec!["C:\\Users\\Public\\Desktop\\M2.lnk"]);
         assert_eq!(parsed.associations, vec![".m2proj"]);
         assert_eq!(parsed.autostarts.len(), 1);
+        assert_eq!(
+            parsed.update_feed_url.as_deref(),
+            Some("https://updates.example.com/releases.json")
+        );
+        assert_eq!(parsed.update_channel.as_deref(), Some("stable"));
+        assert_eq!(
+            parsed.update_public_key_ed25519.as_deref(),
+            Some("dGVzdHB1YmtleQ==")
+        );
     }
 }

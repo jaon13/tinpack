@@ -6,6 +6,8 @@
 - [[Config Merge and DB Migrations|Config-Merge-and-DB-Migrations]]
 - [[Time-Machine Backup and Restore|Time-Machine-Backup-and-Restore]]
 - [[CLI and Silent Deployment|CLI-and-Silent-Deployment]]
+- [[Delta Auto-Updater|Delta-Auto-Updater]]
+- [[TinPack Studio|TinPack-Studio]]
 - [[Architecture and Roadmap|Architecture-and-Roadmap]]
 - [[Troubleshooting and FAQ|Troubleshooting-and-FAQ]]
 

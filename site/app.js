@@ -5,18 +5,19 @@
     en: {
       "nav.features": "Features",
       "nav.video": "Demo",
-      "nav.ui": "Design B UI",
-      "nav.capabilities": "Capabilities",
+      "nav.ui": "UI",
+      "nav.studio": "Studio",
+      "nav.capabilities": "Compare",
       "nav.docs": "Docs",
       "nav.wiki": "Wiki",
       "nav.safety": "Safety",
-      "hero.title": "Native Windows Installer with Time-Machine Backup",
-      "hero.sub": "Pack into one self-extracting Setup.exe with 5-format config deep-merge, WAL-safe SQLite migrations, .tpbak time-machine snapshots, and a floating zero-runtime Design B UI.",
+      "hero.title": "Native Windows Installer with Time-Machine Backup & Delta Updater",
+      "hero.sub": "Pack into one self-extracting Setup.exe with 5-format config deep-merge, WAL-safe SQLite migrations, .tpbak time-machine snapshots, Ed25519 bsdiff+zstd delta updates, TinPack Studio, and a floating Design B UI.",
       "hero.cta_quick": "Quickstart",
       "hero.cta_video": "Watch Demo (24s)",
+      "hero.cta_studio": "TinPack Studio",
       "hero.cta_ui": "Explore Design B UI",
-      "hero.cta_cli": "CLI Reference",
-      "hero.cta_wiki": "Wiki",
+      "hero.cta_updater": "Delta Updater",
       "stat.1": "TNPK PE Overlay · CRC32 + SHA-256",
       "stat.2": "JSON · YAML · TOML · INI · XML Merge",
       "stat.3": "Time-Machine Backup & Golden Lock",
@@ -55,6 +56,9 @@
       "ui.kicker": "Design B UI",
       "ui.title": "Adaptive Floating Spatial Sheet (420×468)",
       "ui.desc": "Toggle KO/EN and Dark/Light in the header to switch all 7 real captured screenshots live between actual tinpack-stub.exe builds.",
+      "studio.kicker": "TinPack Studio",
+      "studio.title": "Visual Installer Builder with Live Design B Preview",
+      "studio.desc": "Author tinpack.toml across 6 tabs, generate Ed25519 signing keys, preview your Fresh / Installed / Orb UI live, and pack Setup.exe in one click. Switches live with KO/EN and Dark/Light.",
       "cap.kicker": "Comparison",
       "cap.title": "Built for Safe Upgrades & Instant Rollback",
       "cap.desc": "How TinPack compares against traditional script-only Windows installers on safety, observability, and operator UX.",
@@ -85,6 +89,7 @@
       "docs.t.toml": "tinpack.toml",
       "docs.t.cli": "CLI & Silent",
       "docs.t.backup": ".tpbak Backup",
+      "docs.t.updater": "Delta Updater",
       "docs.t.roadmap": "Roadmap & Safety",
       "doc.q.title": "Build from Source & Pack Your First Installer",
       "doc.q.body": "Pure Rust workspace (edition 2024) with bundled SQLite. Build once, then pack unlimited product releases with tinpack build.",
@@ -94,8 +99,10 @@
       "doc.cli.body": "Preview changes with --diff, dry-run without disk writes, and deploy unattended using standard MSI-compatible exit codes.",
       "doc.bak.title": "Snapshot & Time-Machine Commands",
       "doc.bak.body": "Every .tpbak archive includes SHA-256 verification and consistent SQLite online backups. Restore automatically creates a pre-restore safety snapshot.",
+      "doc.upd.title": "Signed Static Feeds, bsdiff+zstd Delta & tinpack-updater.exe",
+      "doc.upd.body": "Generate Ed25519 keys, publish signed static feeds over HTTPS, \\\\UNC, file://, or local folders, and run delta updates with automatic full fallback and pre-upgrade .tpbak snapshots.",
       "doc.rm.title": "Project Roadmap & Safety Guarantees",
-      "doc.rm.body": "Milestones 1 through 3 are implemented and covered by automated unit and end-to-end tests. Delta auto-updating and visual builder are next.",
+      "doc.rm.body": "All 5 milestones (M1–M5) are complete across a 7-crate Rust workspace with 70/70 automated unit and end-to-end tests passing.",
       "doc.rm.th2": "Status",
       "doc.rm.th3": "Deliverables",
       "safe.kicker": "Safety & Engineering",
@@ -111,18 +118,19 @@
     ko: {
       "nav.features": "주요 기능",
       "nav.video": "데모 영상",
-      "nav.ui": "Design B UI",
+      "nav.ui": "UI",
+      "nav.studio": "스튜디오",
       "nav.capabilities": "기능 비교",
       "nav.docs": "문서",
       "nav.wiki": "위키",
       "nav.safety": "안전성",
-      "hero.title": "순수 Rust로 만든 네이티브 Windows 표준 인스톨러",
-      "hero.sub": "5종 설정 자동 병합, WAL 안전 SQLite 마이그레이션, .tpbak 타임머신 백업, 런타임 없는 플로팅 Design B UI를 단일 Setup.exe에 담았습니다.",
+      "hero.title": "타임머신 백업과 델타 업데이트를 갖춘 네이티브 Windows 인스톨러",
+      "hero.sub": "5종 설정 자동 병합, WAL 안전 SQLite 마이그레이션, .tpbak 타임머신 백업, Ed25519 bsdiff+zstd 델타 업데이트, TinPack Studio, 플로팅 Design B UI를 단일 Setup.exe에 담았습니다.",
       "hero.cta_quick": "빠른 시작",
       "hero.cta_video": "데모 영상 (24초)",
+      "hero.cta_studio": "TinPack Studio",
       "hero.cta_ui": "UI 미리보기",
-      "hero.cta_cli": "CLI 레퍼런스",
-      "hero.cta_wiki": "위키 보기",
+      "hero.cta_updater": "델타 업데이터",
       "stat.1": "TNPK PE 오버레이 · CRC32 + SHA-256",
       "stat.2": "JSON · YAML · TOML · INI · XML 병합",
       "stat.3": "타임머신 백업 및 골든 잠금",
@@ -161,6 +169,9 @@
       "ui.kicker": "Design B UI",
       "ui.title": "적응형 플로팅 스페이셜 시트 (420×468)",
       "ui.desc": "상단의 KO/EN 및 다크/라이트 버튼을 누르면 실제 tinpack-stub.exe에서 캡처한 7개 화면이 즉시 전환됩니다.",
+      "studio.kicker": "TinPack Studio",
+      "studio.title": "실시간 Design B 미리보기를 갖춘 시각적 인스톨러 빌더",
+      "studio.desc": "6개 탭에서 tinpack.toml을 편집하고 Ed25519 서명 키 생성, 신규/설치됨/오브 UI 실시간 미리보기, 원클릭 Setup.exe 빌드를 제공합니다. KO/EN·다크/라이트 전환에 즉시 연동됩니다.",
       "cap.kicker": "비교",
       "cap.title": "안전한 업그레이드와 즉각 복구를 위한 설계",
       "cap.desc": "기존 스크립트 기반 Windows 인스톨러와 비교한 안전성·관측성·사용자 경험 차이입니다.",
@@ -191,6 +202,7 @@
       "docs.t.toml": "tinpack.toml",
       "docs.t.cli": "CLI · 무인 설치",
       "docs.t.backup": ".tpbak 백업",
+      "docs.t.updater": "델타 업데이터",
       "docs.t.roadmap": "로드맵 · 안전성",
       "doc.q.title": "소스 빌드 및 첫 인스톨러 패키징",
       "doc.q.body": "SQLite가 내장된 순수 Rust 워크스페이스(edition 2024)입니다. 한 번 빌드하면 tinpack build로 제한 없이 패키징할 수 있습니다.",
@@ -200,8 +212,10 @@
       "doc.cli.body": "--diff로 변경 사항을 미리 확인하고, --dry-run 검증 후 표준 MSI 종료 코드와 함께 무인 배포할 수 있습니다.",
       "doc.bak.title": "스냅샷 및 타임머신 복원 명령",
       "doc.bak.body": "모든 .tpbak 아카이브는 SHA-256 무결성 검증과 온라인 SQLite 백업을 포함하며, 복원 직전 현재 상태도 자동으로 안전 저장합니다.",
+      "doc.upd.title": "서명된 정적 피드, bsdiff+zstd 델타 및 tinpack-updater.exe",
+      "doc.upd.body": "Ed25519 키를 생성해 HTTPS·\\\\UNC·file://·로컬 폴더에 서명된 피드를 배포하고, 자동 전체 폴백 및 업그레이드 전 .tpbak 안전 백업과 함께 델타 업데이트를 실행합니다.",
       "doc.rm.title": "개발 로드맵 및 안전성 원칙",
-      "doc.rm.body": "마일스톤 1~3이 구현·검증 완료되었으며, 다음 단계로 델타 자동 업데이터(M4)와 시각 빌더(M5)가 예정되어 있습니다.",
+      "doc.rm.body": "7개 크레이트 워크스페이스에서 마일스톤 M1~M5가 모두 완료되었으며, 자동화 단위·E2E 테스트 70/70건이 통과했습니다.",
       "doc.rm.th2": "상태",
       "doc.rm.th3": "주요 항목",
       "safe.kicker": "안전성 및 엔지니어링",
@@ -254,6 +268,29 @@
     },
   };
 
+  const STUDIO_SHOTS = {
+    branding: {
+      file: "studio_branding.png",
+      en: { label: "Branding", cap: "App & Branding tab with accent swatches, locale/theme selectors, and a live embedded Fresh Install Design B preview." },
+      ko: { label: "앱 & 브랜딩", cap: "포인트 색상 스와치, 언어/테마 설정과 함께 신규 설치 Design B 미리보기가 실시간으로 반영됩니다." },
+    },
+    backup: {
+      file: "studio_backup.png",
+      en: { label: "Backup", cap: ".tpbak Backup policy tab with auto-backup toggles, retention count, and isolated Design B Backup preview." },
+      ko: { label: "백업 (.tpbak)", cap: "자동 백업 정책, 보관 개수 설정, 테마가 격리된 실시간 Design B 백업 미리보기를 제공합니다." },
+    },
+    update: {
+      file: "studio_update.png",
+      en: { label: "Auto-Update", cap: "Auto-Update tab with Ed25519 public key field, one-click Generate Ed25519 Keypair button, and live Update preview." },
+      ko: { label: "자동 업데이트", cap: "Ed25519 공개키 입력, 원클릭 키페어 생성 버튼, 실시간 업데이트 화면 미리보기를 제공합니다." },
+    },
+    build: {
+      file: "studio_build.png",
+      en: { label: "Build & TOML", cap: "Build & TOML tab with live read-only tinpack.toml preview, one-click Setup.exe build log, and Aura Orb preview stage." },
+      ko: { label: "빌드 & TOML", cap: "실시간 tinpack.toml 미리보기, 원클릭 Setup.exe 빌드 로그, 아우라 오브 미리보기 스테이지를 제공합니다." },
+    },
+  };
+
   const VIDEOS = {
     en: {
       id: "Fm0Mc_HBOAE",
@@ -273,6 +310,7 @@
     theme: document.documentElement.dataset.theme === "light" ? "light" : "dark",
     lang: document.documentElement.lang === "ko" ? "ko" : "en",
     shot: "install",
+    studio: "branding",
     doc: "quick",
   };
 
@@ -285,6 +323,10 @@
     document.querySelectorAll("[data-shot-tab]").forEach((btn) => {
       const id = btn.getAttribute("data-shot-tab");
       if (id && SHOTS[id]) btn.textContent = SHOTS[id][state.lang].label;
+    });
+    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+      const id = btn.getAttribute("data-studio-tab");
+      if (id && STUDIO_SHOTS[id]) btn.textContent = STUDIO_SHOTS[id][state.lang].label;
     });
     const langBtn = document.getElementById("lang-toggle");
     if (langBtn) langBtn.textContent = state.lang === "ko" ? "EN" : "KO";
@@ -313,6 +355,14 @@
     if (gCap) gCap.textContent = info[state.lang].cap;
     if (gFile) gFile.textContent = `${state.lang}/${state.theme}/${info.file}`;
 
+    const sInfo = STUDIO_SHOTS[state.studio] || STUDIO_SHOTS.branding;
+    const sImg = document.getElementById("studio-img");
+    const sCap = document.getElementById("studio-cap");
+    const sFile = document.getElementById("studio-file");
+    if (sImg) sImg.src = `assets/screenshots/studio/${state.lang}/${state.theme}/${sInfo.file}`;
+    if (sCap) sCap.textContent = sInfo[state.lang].cap;
+    if (sFile) sFile.textContent = `studio/${state.lang}/${state.theme}/${sInfo.file}`;
+
     const vid = VIDEOS[state.lang] || VIDEOS.en;
     const vPosterImg = document.getElementById("video-poster-img");
     const vYtLink = document.getElementById("video-yt-current");
@@ -333,6 +383,15 @@
     state.shot = id;
     document.querySelectorAll("[data-shot-tab]").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-shot-tab") === id);
+    });
+    updateImages();
+  }
+
+  function setStudioShot(id) {
+    if (!STUDIO_SHOTS[id]) return;
+    state.studio = id;
+    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-studio-tab") === id);
     });
     updateImages();
   }
@@ -362,38 +421,20 @@
 
   document.getElementById("theme-toggle")?.addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    document.getElementById("video-poster-btn")?.addEventListener("click", () => {
-    const vid = VIDEOS[state.lang] || VIDEOS.en;
-    const vPosterBtn = document.getElementById("video-poster-btn");
-    const vSlot = document.getElementById("video-iframe-slot");
-    if (!vSlot || !vPosterBtn) return;
-    vSlot.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid.id}?autoplay=1&rel=0" title="${vid.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-    vSlot.dataset.lang = state.lang;
-    vSlot.hidden = false;
-    vPosterBtn.hidden = true;
-  });
-
-  sync();
+    sync();
   });
 
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     state.lang = state.lang === "ko" ? "en" : "ko";
-    document.getElementById("video-poster-btn")?.addEventListener("click", () => {
-    const vid = VIDEOS[state.lang] || VIDEOS.en;
-    const vPosterBtn = document.getElementById("video-poster-btn");
-    const vSlot = document.getElementById("video-iframe-slot");
-    if (!vSlot || !vPosterBtn) return;
-    vSlot.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid.id}?autoplay=1&rel=0" title="${vid.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-    vSlot.dataset.lang = state.lang;
-    vSlot.hidden = false;
-    vPosterBtn.hidden = true;
-  });
-
-  sync();
+    sync();
   });
 
   document.querySelectorAll("[data-shot-tab]").forEach((btn) => {
     btn.addEventListener("click", () => setShot(btn.getAttribute("data-shot-tab")));
+  });
+
+  document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => setStudioShot(btn.getAttribute("data-studio-tab")));
   });
 
   document.querySelectorAll("[data-doc-tab]").forEach((btn) => {

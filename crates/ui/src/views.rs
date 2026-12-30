@@ -100,7 +100,7 @@ fn render_header(
     // Drag grip handle
     let (grip_rect, grip_resp) =
         ui.allocate_exact_size(vec2(ui.available_width(), 12.0), Sense::drag());
-    if grip_resp.drag_started() {
+    if grip_resp.drag_started() && !state.embedded_preview && state.floating_mode {
         ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
     }
     let bar = egui::Rect::from_center_size(grip_rect.center(), vec2(40.0, 4.0));
@@ -129,7 +129,7 @@ fn render_header(
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
-            if close_icon_button(ui, s.close_tooltip, palette) {
+            if close_icon_button(ui, s.close_tooltip, palette) && !state.embedded_preview {
                 ui.ctx().send_viewport_cmd(ViewportCommand::Close);
             }
             if state.floating_mode && minimize_icon_button(ui, s.minimize_tooltip, palette) {
@@ -557,7 +557,11 @@ fn render_update(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette, work
     });
     card_frame(palette).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        ui.label(RichText::new(&state.manifest.app.name).strong());
+        ui.label(
+            RichText::new(&state.manifest.app.name)
+                .strong()
+                .color(palette.text),
+        );
         ui.label(RichText::new(s.update_note_default).color(palette.text_muted));
         if compact_pill_button(ui, s.diff_btn, palette) {
             state.diff_modal = Some(DiffModalState {
@@ -660,10 +664,13 @@ fn render_lock(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette, worker
     });
     card_frame(palette).show(ui, |ui| {
         if state.locked_processes.is_empty() {
-            ui.label(&state.manifest.app.name);
+            ui.label(RichText::new(&state.manifest.app.name).color(palette.text));
         } else {
             for proc_info in &state.locked_processes {
-                ui.label(format!("• {} ({})", proc_info.app_name, proc_info.pid));
+                ui.label(
+                    RichText::new(format!("• {} ({})", proc_info.app_name, proc_info.pid))
+                        .color(palette.text),
+                );
             }
         }
     });
@@ -734,19 +741,24 @@ fn render_done(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette) {
     ui.add_space(14.0);
     if state.reboot_required {
         ui.horizontal(|ui| {
-            if secondary_pill_button(ui, s.restart_later_btn, palette) {
+            if secondary_pill_button(ui, s.restart_later_btn, palette) && !state.embedded_preview {
                 ui.ctx().send_viewport_cmd(ViewportCommand::Close);
             }
-            if primary_button(ui, s.restart_now_btn, true, palette.accent, palette) {
+            if primary_button(ui, s.restart_now_btn, true, palette.accent, palette)
+                && !state.embedded_preview
+            {
                 ui.ctx().send_viewport_cmd(ViewportCommand::Close);
             }
         });
     } else if state.run_kind == RunKind::Uninstall {
-        if primary_button(ui, s.close_btn, true, palette.accent, palette) {
+        if primary_button(ui, s.close_btn, true, palette.accent, palette) && !state.embedded_preview
+        {
             ui.ctx().send_viewport_cmd(ViewportCommand::Close);
         }
     } else {
-        if primary_button(ui, s.launch_exit_btn, true, palette.accent, palette) {
+        if primary_button(ui, s.launch_exit_btn, true, palette.accent, palette)
+            && !state.embedded_preview
+        {
             launch_installed_app(state);
             ui.ctx().send_viewport_cmd(ViewportCommand::Close);
         }
@@ -809,7 +821,11 @@ fn render_modify(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette, work
     let s = state.locale.strings();
     card_frame(palette).show(ui, |ui| {
         ui.horizontal(|ui| {
-            ui.label(RichText::new(s.modify_core_label).strong());
+            ui.label(
+                RichText::new(s.modify_core_label)
+                    .strong()
+                    .color(palette.text),
+            );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.label(
                     RichText::new(s.required_badge)

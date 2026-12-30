@@ -1,0 +1,20 @@
+[package]
+name = "tinpack-updater"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "tinpack-updater"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tinpack-core.workspace = true
+tinpack-update.workspace = true

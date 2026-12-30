@@ -770,6 +770,28 @@ pub fn run_install(
         }
 
         // 10. Commit enriched install-receipt.json
+        let (update_feed_url, update_channel, update_public_key_ed25519) =
+            if manifest.update.enabled {
+                let feed = if manifest.update.feed_url.trim().is_empty() {
+                    None
+                } else {
+                    Some(interpolate(&manifest.update.feed_url, &interp_ctx))
+                };
+                let channel = if manifest.update.channel.trim().is_empty() {
+                    None
+                } else {
+                    Some(manifest.update.channel.trim().to_owned())
+                };
+                let pubkey = if manifest.update.public_key_ed25519.trim().is_empty() {
+                    None
+                } else {
+                    Some(manifest.update.public_key_ed25519.trim().to_owned())
+                };
+                (feed, channel, pubkey)
+            } else {
+                (None, None, None)
+            };
+
         let receipt = InstallReceipt::new(
             manifest.app.id.clone(),
             manifest.app.version.clone(),
@@ -790,7 +812,10 @@ pub fn run_install(
         .with_env_vars(recorded_env)
         .with_shortcuts(recorded_shortcuts)
         .with_associations(recorded_associations)
-        .with_autostarts(recorded_autostarts);
+        .with_autostarts(recorded_autostarts)
+        .with_update_feed_url(update_feed_url)
+        .with_update_channel(update_channel)
+        .with_update_public_key_ed25519(update_public_key_ed25519);
 
         actions.push(Box::new(CommitReceiptAction::new(receipt)));
 

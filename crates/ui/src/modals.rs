@@ -85,10 +85,11 @@ fn render_modal_header(
     title: &str,
     close_tooltip: &str,
     palette: &Palette,
+    allow_drag: bool,
 ) -> bool {
     let (grip_rect, grip_resp) =
         ui.allocate_exact_size(vec2(ui.available_width(), 12.0), Sense::drag());
-    if grip_resp.drag_started() {
+    if allow_drag && grip_resp.drag_started() {
         ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
     }
     let bar = egui::Rect::from_center_size(grip_rect.center(), vec2(40.0, 4.0));
@@ -124,7 +125,8 @@ fn render_diff_modal(
     } else {
         s.diff_title_update
     };
-    let mut keep_open = !render_modal_header(ui, title, s.close_tooltip, palette);
+    let mut keep_open =
+        !render_modal_header(ui, title, s.close_tooltip, palette, !state.embedded_preview);
 
     // Adaptive Diff Tabs inside a shared pill track
     let mut tab_entries: Vec<(DiffTab, &str)> = vec![(DiffTab::Summary, s.diff_tab_summary)];
@@ -309,7 +311,13 @@ fn render_diff_modal(
 
 fn render_log_modal(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette) {
     let s = state.locale.strings();
-    let mut keep_open = !render_modal_header(ui, s.log_title, s.close_tooltip, palette);
+    let mut keep_open = !render_modal_header(
+        ui,
+        s.log_title,
+        s.close_tooltip,
+        palette,
+        !state.embedded_preview,
+    );
     let full_text = if state.log_lines.is_empty() {
         "No log lines recorded yet.".to_owned()
     } else {
@@ -352,7 +360,13 @@ fn render_log_modal(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette) {
 
 fn render_eula_modal(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette) {
     let s = state.locale.strings();
-    let mut keep_open = !render_modal_header(ui, s.eula_title, s.close_tooltip, palette);
+    let mut keep_open = !render_modal_header(
+        ui,
+        s.eula_title,
+        s.close_tooltip,
+        palette,
+        !state.embedded_preview,
+    );
     let path_str = match state.locale {
         Locale::Ko if !state.manifest.install.license_ko.is_empty() => {
             &state.manifest.install.license_ko

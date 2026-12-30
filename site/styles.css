@@ -731,6 +731,27 @@ p code, td code {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
+.studio-ambient {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 20px;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(245, 158, 11, 0.12), transparent 55%),
+    radial-gradient(circle at 82% 80%, rgba(59, 130, 246, 0.14), transparent 55%),
+    var(--bg-elev);
+}
+
+.studio-ambient img {
+  width: min(1040px, 100%);
+  height: auto;
+  aspect-ratio: 1220 / 760;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  display: block;
+}
+
 .gallery-ambient.orb-mode {
   min-height: 360px;
   background-image:

@@ -17,3 +17,4 @@ clap.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 tinpack-core.workspace = true
+tinpack-update.workspace = true

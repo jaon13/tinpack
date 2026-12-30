@@ -1,0 +1,26 @@
+[package]
+name = "tinpack-studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "tinpack-studio"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+eframe.workspace = true
+egui.workspace = true
+image.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tinpack-core.workspace = true
+tinpack-ui.workspace = true
+tinpack-update.workspace = true
+toml.workspace = true

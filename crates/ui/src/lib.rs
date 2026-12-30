@@ -327,6 +327,50 @@ impl eframe::App for TinPackApp {
     }
 }
 
+/// Render the Design B Spatial Sheet safely embedded inside a host UI (such as TinPack Studio).
+///
+/// Guarantees `embedded_preview = true` and `floating_mode = false` so no OS viewport commands
+/// (`Close`, `StartDrag`, `InnerSize`, `OuterPosition`) are sent to the host window.
+pub fn render_embedded_preview(
+    ui: &mut egui::Ui,
+    state: &mut UiState,
+    palette: &Palette,
+    logo_tex: Option<&TextureHandle>,
+    worker: &WorkerBridge,
+) {
+    state.embedded_preview = true;
+    state.floating_mode = false;
+    state.expanded = true;
+    Frame::new()
+        .fill(palette.surface)
+        .stroke(Stroke::new(1.0f32, palette.border))
+        .corner_radius(CornerRadius::same(22))
+        .inner_margin(Margin::same(14))
+        .show(ui, |ui| {
+            ui.set_min_size(ui.available_size());
+            if state.has_modal() {
+                render_active_modal(ui, state, palette, worker);
+            } else {
+                render_sheet(ui, state, palette, logo_tex, worker);
+            }
+        });
+}
+
+/// Render the collapsed Design B Aura Orb safely embedded inside a host UI preview area.
+///
+/// Guarantees `embedded_preview = true` and `floating_mode = false` so no OS viewport commands
+/// are ever sent to the host window.
+pub fn render_embedded_orb(
+    ui: &mut egui::Ui,
+    state: &mut UiState,
+    palette: &Palette,
+    logo_tex: Option<&TextureHandle>,
+) {
+    state.embedded_preview = true;
+    state.floating_mode = false;
+    render_orb(ui, state, palette, logo_tex);
+}
+
 /// Launch the Design B `egui`/`eframe` installer UI with hardware-first + WARP fallback.
 pub fn launch_installer_ui(config: UiLaunchConfig) -> Result<i32> {
     let force_warp = config.force_warp

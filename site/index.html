@@ -51,8 +51,9 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="#features" data-i18n="nav.features">Features</a>
         <a href="#demo-video" data-i18n="nav.video">Demo</a>
-        <a href="#ui" data-i18n="nav.ui">Design B UI</a>
-        <a href="#capabilities" data-i18n="nav.capabilities">Capabilities</a>
+        <a href="#ui" data-i18n="nav.ui">UI</a>
+        <a href="#studio" data-i18n="nav.studio">Studio</a>
+        <a href="#capabilities" data-i18n="nav.capabilities">Compare</a>
         <a href="#docs" data-i18n="nav.docs">Docs</a>
         <a href="https://github.com/jaon13/tinpack/wiki" target="_blank" rel="noopener" data-i18n="nav.wiki">Wiki</a>
         <a href="#safety" data-i18n="nav.safety">Safety</a>
@@ -79,16 +80,16 @@
           <span aria-hidden="true">·</span>
           <span>MIT OR Apache-2.0</span>
         </div>
-        <h1 data-i18n="hero.title">Native Windows Installer with Time-Machine Backup</h1>
+        <h1 data-i18n="hero.title">Native Windows Installer with Time-Machine Backup &amp; Delta Updater</h1>
         <p class="hero-sub" data-i18n="hero.sub">
-          Pack into one self-extracting Setup.exe with 5-format config deep-merge, WAL-safe SQLite migrations, .tpbak time-machine snapshots, and a floating zero-runtime Design B UI.
+          Pack into one self-extracting Setup.exe with 5-format config deep-merge, WAL-safe SQLite migrations, .tpbak time-machine snapshots, Ed25519 bsdiff+zstd delta updates, TinPack Studio, and a floating Design B UI.
         </p>
         <div class="hero-ctas">
           <a class="btn btn-primary" href="#docs" data-i18n="hero.cta_quick">Quickstart</a>
           <a class="btn" href="#demo-video" data-i18n="hero.cta_video">Watch Demo (24s)</a>
+          <a class="btn" href="#studio" data-i18n="hero.cta_studio">TinPack Studio</a>
           <a class="btn" href="#ui" data-i18n="hero.cta_ui">Explore Design B UI</a>
-          <a class="btn" href="#docs" data-jump-doc="cli" data-i18n="hero.cta_cli">CLI Reference</a>
-          <a class="btn" href="https://github.com/jaon13/tinpack/wiki" target="_blank" rel="noopener" data-i18n="hero.cta_wiki">Wiki</a>
+          <a class="btn" href="#docs" data-jump-doc="updater" data-i18n="hero.cta_updater">Delta Updater</a>
         </div>
 
         <div class="stat-row">
@@ -283,6 +284,34 @@
       </div>
     </section>
 
+    <!-- Interactive TinPack Studio Showcase -->
+    <section id="studio" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker amber" data-i18n="studio.kicker">TinPack Studio</div>
+          <h2 data-i18n="studio.title">Visual Installer Builder with Live Design B Preview</h2>
+          <p class="section-desc" data-i18n="studio.desc">Author tinpack.toml across 6 tabs, generate Ed25519 signing keys, preview your Fresh / Installed / Orb UI live, and pack Setup.exe in one click. Switches live with KO/EN and Dark/Light.</p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="TinPack Studio screens">
+          <button class="tab-btn active" type="button" data-studio-tab="branding">Branding</button>
+          <button class="tab-btn" type="button" data-studio-tab="backup">Backup</button>
+          <button class="tab-btn" type="button" data-studio-tab="update">Auto-Update</button>
+          <button class="tab-btn" type="button" data-studio-tab="build">Build &amp; TOML</button>
+        </div>
+
+        <div class="gallery-stage">
+          <div class="studio-ambient">
+            <img id="studio-img" src="assets/screenshots/studio/en/dark/studio_branding.png" alt="TinPack Studio visual builder screenshot" width="1220" height="760" />
+          </div>
+          <div class="gallery-caption">
+            <span id="studio-cap">App &amp; Branding tab with accent swatches, locale/theme selectors, and a live embedded Fresh Install Design B preview.</span>
+            <code id="studio-file">studio/en/dark/studio_branding.png</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Engineering Capabilities Matrix -->
     <section id="capabilities" class="section">
       <div class="container">
@@ -352,6 +381,7 @@
           <button class="tab-btn" type="button" data-doc-tab="toml" data-i18n="docs.t.toml">tinpack.toml</button>
           <button class="tab-btn" type="button" data-doc-tab="cli" data-i18n="docs.t.cli">CLI &amp; Silent</button>
           <button class="tab-btn" type="button" data-doc-tab="backup" data-i18n="docs.t.backup">.tpbak Backup</button>
+          <button class="tab-btn" type="button" data-doc-tab="updater" data-i18n="docs.t.updater">Delta Updater</button>
           <button class="tab-btn" type="button" data-doc-tab="roadmap" data-i18n="docs.t.roadmap">Roadmap &amp; Safety</button>
         </div>
 
@@ -473,9 +503,46 @@ migrations_dir = "migrations/db"</code></pre>
           </div>
         </div>
 
+        <div class="doc-panel" data-doc-panel="updater" hidden>
+          <h3 data-i18n="doc.upd.title">Signed Static Feeds, bsdiff+zstd Delta &amp; tinpack-updater.exe</h3>
+          <p data-i18n="doc.upd.body">Generate Ed25519 keys, publish signed static feeds over HTTPS, \\UNC, file://, or local folders, and run delta updates with automatic full fallback and pre-upgrade .tpbak snapshots.</p>
+          <div class="code-box">
+            <div class="code-head">
+              <span>PowerShell</span>
+              <button class="copy-btn" type="button" data-copy-target="doc-updater-code">Copy</button>
+            </div>
+            <pre><code id="doc-updater-code"># 1. Generate Ed25519 release signing keypair (release.key + release.pub)
+.\target\debug\tinpack.exe keygen --out .\keys
+
+# 2. Build a signed static release with optional bsdiff+zstd delta
+.\target\debug\tinpack.exe release `
+  --manifest .\my-app\tinpack.toml `
+  --stub .\target\debug\tinpack-stub.exe `
+  --updater .\target\debug\tinpack-updater.exe `
+  --prev-dir .\releases\v1.0.0 `
+  --prev-version 1.0.0 `
+  --sign-key .\keys\release.key `
+  --out .\feed `
+  --channel stable `
+  --notes-en "Stability improvements and delta update support"
+
+# 3. Check, preview diff, stage, apply, rollback &amp; list backups
+.\tinpack-updater.exe check --dir "C:\Apps\MyProduct" --source "https://updates.example.com/myproduct" --json
+.\tinpack-updater.exe diff --dir "C:\Apps\MyProduct" --source "https://updates.example.com/myproduct" --json
+.\tinpack-updater.exe stage --dir "C:\Apps\MyProduct" --source "https://updates.example.com/myproduct" --json
+.\tinpack-updater.exe apply --dir "C:\Apps\MyProduct" --now --relaunch --json
+.\tinpack-updater.exe rollback --dir "C:\Apps\MyProduct" --json
+.\tinpack-updater.exe backup list --dir "C:\Apps\MyProduct" --json</code></pre>
+          </div>
+          <div class="doc-link-row">
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/wiki/Delta-Auto-Updater" target="_blank" rel="noopener">Wiki: Delta Auto-Updater →</a>
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/wiki/TinPack-Studio" target="_blank" rel="noopener">Wiki: TinPack Studio →</a>
+          </div>
+        </div>
+
         <div class="doc-panel" data-doc-panel="roadmap" hidden>
           <h3 data-i18n="doc.rm.title">Project Roadmap &amp; Safety Guarantees</h3>
-          <p data-i18n="doc.rm.body">Milestones 1 through 3 are implemented and covered by automated unit and end-to-end tests. Delta auto-updating and visual builder are next.</p>
+          <p data-i18n="doc.rm.body">All 5 milestones (M1–M5) are complete across a 7-crate Rust workspace with 70/70 automated unit and end-to-end tests passing.</p>
           <div class="table-wrap">
             <table class="doc-table">
               <thead>
@@ -489,8 +556,8 @@ migrations_dir = "migrations/db"</code></pre>
                 <tr><td><strong>M1</strong></td><td class="st-done">Done</td><td><code>tinpack.toml</code>, <code>TNPK</code> PE overlay, <code>ActionJournal</code>, silent CLI</td></tr>
                 <tr><td><strong>M2</strong></td><td class="st-done">Done</td><td>5-format config merge, SQLite WAL migrate, <code>.tpbak</code> backup, Diff, Win32</td></tr>
                 <tr><td><strong>M3</strong></td><td class="st-done">Done</td><td>Design B floating <code>egui</code> UI, adaptive dock, Explorer picker, WARP fallback</td></tr>
-                <tr><td><strong>M4</strong></td><td class="st-plan">Planned</td><td><code>bsdiff+zstd</code> + Ed25519 delta feeds, <code>tinpack-updater.exe</code></td></tr>
-                <tr><td><strong>M5</strong></td><td class="st-plan">Planned</td><td><code>TinPack Studio</code> visual GUI builder</td></tr>
+                <tr><td><strong>M4</strong></td><td class="st-done">Done</td><td><code>bsdiff+zstd</code> + Ed25519 delta feeds, <code>tinpack-updater.exe</code>, <code>tinpack keygen/release</code></td></tr>
+                <tr><td><strong>M5</strong></td><td class="st-done">Done</td><td><code>TinPack Studio</code> visual GUI builder with live Design B preview &amp; 1-click build</td></tr>
               </tbody>
             </table>
           </div>

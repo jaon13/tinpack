@@ -25,7 +25,7 @@ pub const fn is_orb_wide(state: &UiState) -> bool {
 
 /// Synchronize OS viewport dimensions with collapsed/expanded/modal state.
 pub fn sync_viewport_size(ctx: &egui::Context, state: &mut UiState) {
-    if !state.floating_mode {
+    if !state.floating_mode || state.embedded_preview {
         return;
     }
     let desired = if !state.expanded {
@@ -115,9 +115,9 @@ pub fn render_orb(
     let pill_h = pill_rect.height();
     let response = ui.allocate_rect(available, Sense::click_and_drag());
 
-    if response.drag_started() {
+    if response.drag_started() && !state.embedded_preview && state.floating_mode {
         ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
-    } else if response.clicked() {
+    } else if response.clicked() && !state.embedded_preview {
         state.expanded = true;
     }
 
