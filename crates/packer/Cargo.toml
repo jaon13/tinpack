@@ -1,0 +1,19 @@
+[package]
+name = "tinpack-packer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "tinpack"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tinpack-core.workspace = true

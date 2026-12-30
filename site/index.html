@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinPack — Native Windows Installer, Time-Machine Backup &amp; Updater</title>
+  <meta name="description" content="Pure-Rust native Windows single-EXE installer with 5-format config deep-merge, WAL-safe SQLite migrations, .tpbak time-machine backups, and a floating Design B egui UI." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="alternate icon" href="favicon.ico" />
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var t = p.get("theme") || localStorage.getItem("tinpack_site_theme") || "dark";
+      var l = p.get("lang") || localStorage.getItem("tinpack_site_lang") || "en";
+      document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+      document.documentElement.lang = l === "ko" ? "ko" : "en";
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 128 128" width="28" height="28">
+            <defs>
+              <linearGradient id="tp-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#271e17"/>
+                <stop offset="100%" stop-color="#0f0c0a"/>
+              </linearGradient>
+              <linearGradient id="tp-top" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fcd34d"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tp-bg)" stroke="#6b4b2a" stroke-width="3"/>
+            <path d="M24 52 L64 32 L104 52 L104 88 L64 108 L24 88 Z" fill="#d97706"/>
+            <polygon points="24,52 64,32 104,52 64,72" fill="url(#tp-top)"/>
+            <path d="M64 72 L104 52 L104 88 L64 108 Z" fill="#92400e"/>
+            <polygon points="41,43.5 49,39.5 89,59.5 81,63.5" fill="#fef3c7" opacity="0.91"/>
+            <polygon points="81,63.5 89,59.5 89,95.5 81,99.5" fill="#fde68a" opacity="0.74"/>
+            <polygon points="79,39.5 87,43.5 47,63.5 39,59.5" fill="#fef3c7" opacity="0.91"/>
+            <polygon points="39,59.5 47,63.5 47,99.5 39,95.5" fill="#fde68a" opacity="0.74"/>
+            <rect x="55" y="45" width="18" height="12" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+          </svg>
+        </span>
+        <span>TinPack</span>
+        <span class="brand-ver">v0.1.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#demo-video" data-i18n="nav.video">Demo</a>
+        <a href="#ui" data-i18n="nav.ui">Design B UI</a>
+        <a href="#capabilities" data-i18n="nav.capabilities">Capabilities</a>
+        <a href="#docs" data-i18n="nav.docs">Docs</a>
+        <a href="https://github.com/jaon13/tinpack/wiki" target="_blank" rel="noopener" data-i18n="nav.wiki">Wiki</a>
+        <a href="#safety" data-i18n="nav.safety">Safety</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="lang-toggle" class="toggle-btn" type="button" aria-label="Switch language">KO</button>
+        <button id="theme-toggle" class="toggle-btn" type="button" aria-label="Switch theme">Light</button>
+        <a class="gh-btn" href="https://github.com/jaon13/tinpack" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <span>v0.1.0</span>
+          <span aria-hidden="true">·</span>
+          <span>Pure Rust</span>
+          <span aria-hidden="true">·</span>
+          <span>Single-EXE</span>
+          <span aria-hidden="true">·</span>
+          <span>MIT OR Apache-2.0</span>
+        </div>
+        <h1 data-i18n="hero.title">Native Windows Installer with Time-Machine Backup</h1>
+        <p class="hero-sub" data-i18n="hero.sub">
+          Pack into one self-extracting Setup.exe with 5-format config deep-merge, WAL-safe SQLite migrations, .tpbak time-machine snapshots, and a floating zero-runtime Design B UI.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#docs" data-i18n="hero.cta_quick">Quickstart</a>
+          <a class="btn" href="#demo-video" data-i18n="hero.cta_video">Watch Demo (24s)</a>
+          <a class="btn" href="#ui" data-i18n="hero.cta_ui">Explore Design B UI</a>
+          <a class="btn" href="#docs" data-jump-doc="cli" data-i18n="hero.cta_cli">CLI Reference</a>
+          <a class="btn" href="https://github.com/jaon13/tinpack/wiki" target="_blank" rel="noopener" data-i18n="hero.cta_wiki">Wiki</a>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-pill">
+            <div class="stat-val amber">Single-EXE</div>
+            <div class="stat-lbl" data-i18n="stat.1">TNPK PE Overlay · CRC32 + SHA-256</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-val blue">5 Formats</div>
+            <div class="stat-lbl" data-i18n="stat.2">JSON · YAML · TOML · INI · XML Merge</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-val emerald">.tpbak</div>
+            <div class="stat-lbl" data-i18n="stat.3">Time-Machine Backup &amp; Golden Lock</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-val">0 Runtimes</div>
+            <div class="stat-lbl" data-i18n="stat.4">Pure Rust egui + WARP Fallback</div>
+          </div>
+        </div>
+
+        <!-- Dual Floating Design B Spatial Showcase -->
+        <div class="hero-stage">
+          <div class="stage-bar">
+            <div class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span data-i18n="hero.stage_label">tinpack-ui · Real 420×468 Floating Design B Spatial Sheets</span>
+            <span id="stage-meta">en · dark</span>
+          </div>
+          <div class="stage-canvas">
+            <div class="stage-orb-glow amber" aria-hidden="true"></div>
+            <div class="stage-orb-glow blue" aria-hidden="true"></div>
+            <div class="orb-callout">
+              <img id="hero-shot-orb" src="assets/screenshots/en/dark/ui_orb.png" alt="TinPack Floating Aura Orb while installing" width="156" height="64" />
+              <span data-i18n="hero.cap_orb">Installing → Auto-collapses to 156×64 Floating Orb</span>
+            </div>
+            <figure class="sheet-card">
+              <img id="hero-shot-left" src="assets/screenshots/en/dark/ui_install.png" alt="TinPack Install screen" width="420" height="468" />
+              <figcaption data-i18n="hero.cap_left">Fresh Install · Adaptive [Install | Options]</figcaption>
+            </figure>
+            <figure class="sheet-card">
+              <img id="hero-shot-right" src="assets/screenshots/en/dark/ui_backup.png" alt="TinPack Backup screen" width="420" height="468" />
+              <figcaption data-i18n="hero.cap_right">Installed · .tpbak Snapshot Backup</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker amber" data-i18n="feat.kicker">Architecture</div>
+          <h2 data-i18n="feat.title">Zero recompilation packing. Atomic rollback on every step.</h2>
+          <p class="section-desc" data-i18n="feat.desc">Author one tinpack.toml manifest, append a zstd payload to tinpack-stub.exe, and ship one signed Windows Setup.exe with full maintenance, backup, and diff engines built in.</p>
+        </div>
+
+        <div class="arch-card" aria-label="TinPack architecture pipeline">
+          <svg class="arch-svg" viewBox="0 0 920 220" role="img" aria-label="TinPack build and runtime pipeline">
+            <rect class="box-amber" x="16" y="42" width="146" height="58" rx="10" />
+            <text class="lbl" x="89" y="68" text-anchor="middle">tinpack.toml</text>
+            <text class="sub" x="89" y="86" text-anchor="middle">Schema + Rules</text>
+
+            <rect class="box" x="16" y="122" width="146" height="58" rx="10" />
+            <text class="lbl" x="89" y="148" text-anchor="middle">tinpack-stub.exe</text>
+            <text class="sub" x="89" y="166" text-anchor="middle">Pre-built Runtime</text>
+
+            <path class="conn" d="M162 71 L214 108 M162 151 L214 114" />
+
+            <rect class="box-amber" x="214" y="66" width="166" height="90" rx="10" />
+            <text class="lbl" x="297" y="96" text-anchor="middle">tinpack build</text>
+            <text class="sub" x="297" y="116" text-anchor="middle">tar + zstd payload</text>
+            <text class="sub" x="297" y="134" text-anchor="middle">+ --sign-cmd hook</text>
+
+            <path class="conn" d="M380 111 L424 111" />
+
+            <rect class="box-blue" x="424" y="54" width="176" height="114" rx="10" />
+            <text class="lbl" x="512" y="84" text-anchor="middle">Single Setup.exe</text>
+            <text class="sub" x="512" y="106" text-anchor="middle">PE Overlay Container</text>
+            <text class="sub" x="512" y="124" text-anchor="middle">64B TNPK Footer</text>
+            <text class="sub" x="512" y="142" text-anchor="middle">CRC32 + SHA-256</text>
+
+            <path class="conn" d="M600 92 L650 62 M600 130 L650 158" />
+
+            <rect class="box-emerald" x="650" y="18" width="252" height="86" rx="10" />
+            <text class="lbl" x="776" y="44" text-anchor="middle">tinpack-core (ActionJournal)</text>
+            <text class="sub" x="776" y="64" text-anchor="middle">Config Merge · SQLite WAL Migrate</text>
+            <text class="sub" x="776" y="82" text-anchor="middle">.tpbak Backup · Win32 / Restart Mgr</text>
+
+            <rect class="box-soft" x="650" y="120" width="252" height="82" rx="10" />
+            <text class="lbl" x="776" y="148" text-anchor="middle">Dual Execution UX</text>
+            <text class="sub" x="776" y="168" text-anchor="middle">Design B Floating egui UI (420×468)</text>
+            <text class="sub" x="776" y="186" text-anchor="middle">Silent CLI (/S · --diff · MSI codes)</text>
+          </svg>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <span class="card-tag amber" data-i18n="feat.c1.tag">Packaging</span>
+            <h3 data-i18n="feat.c1.title">Single-EXE PE Overlay</h3>
+            <p data-i18n="feat.c1.body">Appends tar+zstd archives and a 64-byte TNPK footer with CRC32 and SHA-256 checks. Authenticode signing via --sign-cmd stays intact.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag" data-i18n="feat.c2.tag">Safe Upgrades</span>
+            <h3 data-i18n="feat.c2.title">5-Format Config Deep-Merge</h3>
+            <p data-i18n="feat.c2.body">Deep-merges JSON, YAML, TOML, INI, and XML while preserving user values, comments, sidecar backups, and masking sensitive keys.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag emerald" data-i18n="feat.c3.tag">Databases</span>
+            <h3 data-i18n="feat.c3.title">WAL-Safe SQLite Migrations</h3>
+            <p data-i18n="feat.c3.body">Bundled rusqlite 0.41 tracks scripts in _tinpack_migrations with transactional rollback, non-mutating preview, and online hot backups.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag amber" data-i18n="feat.c4.tag">Time-Machine</span>
+            <h3 data-i18n="feat.c4.title">.tpbak Time-Machine Backups</h3>
+            <p data-i18n="feat.c4.body">Captures files, include paths, DBs, and registry/service metadata with golden locks, auto retention, and air-gap export/import.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag" data-i18n="feat.c5.tag">Native UX</span>
+            <h3 data-i18n="feat.c5.title">Floating Aura Orb &amp; Sheet</h3>
+            <p data-i18n="feat.c5.body">Unified 420×468 egui/eframe UI with adaptive install-state dock, native Explorer picker, KO/EN toggle, Dark/Light themes, and WARP fallback.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag emerald" data-i18n="feat.c6.tag">Automation</span>
+            <h3 data-i18n="feat.c6.title">Silent CLI &amp; MSI Exit Codes</h3>
+            <p data-i18n="feat.c6.body">Full /S unattended mode, --answers, --dry-run, --diff, --close-apps Restart Manager shutdown, JSONL logs, and codes 0 / 1603 / 1618 / 1638 / 3010.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24s Demo Video (Click-to-Play, zero external request until clicked) -->
+    <section id="demo-video" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker amber" data-i18n="video.kicker">Launch Video</div>
+          <h2 data-i18n="video.title">See TinPack in 24 Seconds</h2>
+          <p class="section-desc" data-i18n="video.desc">Watch single-EXE packing, smart config merge, .tpbak time-machine snapshots, and the auto-collapsing floating Aura Orb in action. Switches automatically with the EN / KO toggle.</p>
+        </div>
+
+        <div class="video-shell">
+          <button id="video-poster-btn" class="video-poster-btn" type="button" aria-label="Play TinPack 24-second launch video">
+            <img id="video-poster-img" src="assets/tinpack-thumb-en.png" alt="TinPack 24-second launch video thumbnail" width="1280" height="720" />
+            <span class="video-play-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/>
+              </svg>
+            </span>
+            <span class="video-duration-pill">24s · 1080p60</span>
+          </button>
+          <div id="video-iframe-slot" class="video-iframe-slot" hidden></div>
+        </div>
+
+        <div class="video-links">
+          <a id="video-yt-current" class="doc-link" href="https://youtu.be/Fm0Mc_HBOAE" target="_blank" rel="noopener" data-i18n="video.open_yt">Open on YouTube →</a>
+          <span class="video-sep" aria-hidden="true">·</span>
+          <a class="doc-link muted" href="https://youtu.be/Fm0Mc_HBOAE" target="_blank" rel="noopener">English (youtu.be/Fm0Mc_HBOAE)</a>
+          <span class="video-sep" aria-hidden="true">·</span>
+          <a class="doc-link muted" href="https://youtu.be/WAKdZBBhHw4" target="_blank" rel="noopener">한국어 (youtu.be/WAKdZBBhHw4)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Design B UI Gallery -->
+    <section id="ui" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="ui.kicker">Design B UI</div>
+          <h2 data-i18n="ui.title">Adaptive Floating Spatial Sheet (420×468)</h2>
+          <p class="section-desc" data-i18n="ui.desc">Toggle KO/EN and Dark/Light in the header to switch all 7 real captured screenshots live between actual tinpack-stub.exe builds.</p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="UI screens">
+          <button class="tab-btn active" type="button" data-shot-tab="install">Install</button>
+          <button class="tab-btn" type="button" data-shot-tab="orb">Floating Orb</button>
+          <button class="tab-btn" type="button" data-shot-tab="options">Options</button>
+          <button class="tab-btn" type="button" data-shot-tab="manage">Manage</button>
+          <button class="tab-btn" type="button" data-shot-tab="backup">Backup</button>
+          <button class="tab-btn" type="button" data-shot-tab="update">Update</button>
+          <button class="tab-btn" type="button" data-shot-tab="diff">Diff Preview</button>
+        </div>
+
+        <div class="gallery-stage">
+          <div class="gallery-ambient" id="gallery-ambient">
+            <img id="gallery-img" src="assets/screenshots/en/dark/ui_install.png" alt="TinPack Design B UI screenshot" width="420" height="468" />
+          </div>
+          <div class="gallery-caption">
+            <span id="gallery-cap">Fresh install shows [Install | Options] only, with live drive free-space readout and native Explorer picker.</span>
+            <code id="gallery-file">en/dark/ui_install.png</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Capabilities Matrix -->
+    <section id="capabilities" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker emerald" data-i18n="cap.kicker">Comparison</div>
+          <h2 data-i18n="cap.title">Built for Safe Upgrades &amp; Instant Rollback</h2>
+          <p class="section-desc" data-i18n="cap.desc">How TinPack compares against traditional script-only Windows installers on safety, observability, and operator UX.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="doc-table comp-table">
+            <thead>
+              <tr>
+                <th data-i18n="cap.th1">Capability</th>
+                <th class="col-tp">TinPack (Rust)</th>
+                <th data-i18n="cap.th3">Traditional Script Installers</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="cap.r1c1">Single-EXE Packing</td>
+                <td class="col-tp" data-i18n="cap.r1c2">PE overlay + TNPK footer, zero stub recompile</td>
+                <td data-i18n="cap.r1c3">Separate compiler/script rebuild required</td>
+              </tr>
+              <tr>
+                <td data-i18n="cap.r2c1">Config Updates</td>
+                <td class="col-tp" data-i18n="cap.r2c2">Deep-merge JSON / YAML / TOML / INI / XML</td>
+                <td data-i18n="cap.r2c3">Manual string replace or overwrite risk</td>
+              </tr>
+              <tr>
+                <td data-i18n="cap.r3c1">DB Migration &amp; Diff</td>
+                <td class="col-tp" data-i18n="cap.r3c2">WAL-safe SQLite + 3-tab Pre-Flight Diff</td>
+                <td data-i18n="cap.r3c3">External scripts; no visual pre-flight diff</td>
+              </tr>
+              <tr>
+                <td data-i18n="cap.r4c1">Snapshot Backup</td>
+                <td class="col-tp" data-i18n="cap.r4c2">Built-in .tpbak, golden lock, auto pre-upgrade</td>
+                <td data-i18n="cap.r4c3">Not included; ad-hoc folder copy</td>
+              </tr>
+              <tr>
+                <td data-i18n="cap.r5c1">Interactive UI</td>
+                <td class="col-tp" data-i18n="cap.r5c2">Floating 420×468 egui UI, 0 runtime deps</td>
+                <td data-i18n="cap.r5c3">Rigid 1990s wizard or heavy WebView2/Electron</td>
+              </tr>
+              <tr>
+                <td data-i18n="cap.r6c1">Failure Recovery</td>
+                <td class="col-tp" data-i18n="cap.r6c2">ActionJournal atomic reverse rollback</td>
+                <td data-i18n="cap.r6c3">Partial state unless manually scripted</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Documentation Hub -->
+    <section id="docs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="docs.kicker">Documentation</div>
+          <h2 data-i18n="docs.title">Author, Pack &amp; Deploy in Minutes</h2>
+          <p class="section-desc" data-i18n="docs.desc">Copy ready-to-run commands below or dive into the full GitHub Wiki for architecture and silent deployment details.</p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Documentation tabs">
+          <button class="tab-btn active" type="button" data-doc-tab="quick" data-i18n="docs.t.quick">Quickstart</button>
+          <button class="tab-btn" type="button" data-doc-tab="toml" data-i18n="docs.t.toml">tinpack.toml</button>
+          <button class="tab-btn" type="button" data-doc-tab="cli" data-i18n="docs.t.cli">CLI &amp; Silent</button>
+          <button class="tab-btn" type="button" data-doc-tab="backup" data-i18n="docs.t.backup">.tpbak Backup</button>
+          <button class="tab-btn" type="button" data-doc-tab="roadmap" data-i18n="docs.t.roadmap">Roadmap &amp; Safety</button>
+        </div>
+
+        <div class="doc-panel" data-doc-panel="quick">
+          <h3 data-i18n="doc.q.title">Build from Source &amp; Pack Your First Installer</h3>
+          <p data-i18n="doc.q.body">Pure Rust workspace (edition 2024) with bundled SQLite. Build once, then pack unlimited product releases with tinpack build.</p>
+          <div class="code-box">
+            <div class="code-head">
+              <span>PowerShell</span>
+              <button class="copy-btn" type="button" data-copy-target="doc-quick-code">Copy</button>
+            </div>
+            <pre><code id="doc-quick-code">cargo build --workspace
+cargo test --workspace
+
+.\target\debug\tinpack.exe init --dir .\my-app --name MyProduct
+.\target\debug\tinpack.exe validate --manifest .\my-app\tinpack.toml
+.\target\debug\tinpack.exe build `
+  --manifest .\my-app\tinpack.toml `
+  --stub .\target\debug\tinpack-stub.exe `
+  --out .\dist\MyProduct-Setup-1.0.0.exe
+
+# Preview Design B UI without touching disk
+.\target\debug\tinpack-stub.exe --ui-demo
+.\target\debug\tinpack-stub.exe --ui-demo-installed</code></pre>
+          </div>
+          <div class="doc-link-row">
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring" target="_blank" rel="noopener">Wiki: Quickstart &amp; Authoring →</a>
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/blob/main/docs/SPEC.md" target="_blank" rel="noopener">docs/SPEC.md →</a>
+          </div>
+        </div>
+
+        <div class="doc-panel" data-doc-panel="toml" hidden>
+          <h3 data-i18n="doc.toml.title">Declarative Manifest (Adaptive UI Visibility)</h3>
+          <p data-i18n="doc.toml.body">Any section omitted or disabled is automatically hidden from the end-user UI — zero clutter for simple desktop tools.</p>
+          <div class="code-box">
+            <div class="code-head">
+              <span>tinpack.toml</span>
+              <button class="copy-btn" type="button" data-copy-target="doc-toml-code">Copy</button>
+            </div>
+            <pre><code id="doc-toml-code">[app]
+id = "com.example.myproduct"
+name = "MyProduct"
+version = "1.4.0"
+
+[install]
+scope = "selectable"
+default_scope = "per_user"
+launch_exe = "MyProduct.exe"
+
+[backup]
+enabled = true
+auto_before_upgrade = true
+max_snapshots = 5
+include_db = true
+
+[[config_updates]]
+id = "app_cfg"
+path = "config/appsettings.json"
+format = "json"
+source = "config/defaults.json"
+
+[[db_migrations]]
+id = "main_db"
+engine = "sqlite"
+db_path = "${install_dir}\\data\\app.db"
+migrations_dir = "migrations/db"</code></pre>
+          </div>
+        </div>
+
+        <div class="doc-panel" data-doc-panel="cli" hidden>
+          <h3 data-i18n="doc.cli.title">Silent Enterprise Deployment &amp; Diff Checks</h3>
+          <p data-i18n="doc.cli.body">Preview changes with --diff, dry-run without disk writes, and deploy unattended using standard MSI-compatible exit codes.</p>
+          <div class="code-box">
+            <div class="code-head">
+              <span>PowerShell</span>
+              <button class="copy-btn" type="button" data-copy-target="doc-cli-code">Copy</button>
+            </div>
+            <pre><code id="doc-cli-code"># Pre-flight unified file / config / DB diff
+.\MyProduct-Setup-1.4.0.exe --diff --dir "C:\Apps\MyProduct"
+
+# Dry-run plan check
+.\MyProduct-Setup-1.4.0.exe --dry-run --scope per_machine --dir "C:\Program Files\MyProduct"
+
+# Silent install with answers file, Restart Manager shutdown, and JSONL logs
+.\MyProduct-Setup-1.4.0.exe /S `
+  --dir "C:\Program Files\MyProduct" `
+  --answers .\deploy-answers.json `
+  --close-apps `
+  --json-progress `
+  --log "C:\Logs\install.jsonl"</code></pre>
+          </div>
+          <div class="doc-link-row">
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/wiki/CLI-and-Silent-Deployment" target="_blank" rel="noopener">Wiki: CLI &amp; Exit Codes →</a>
+          </div>
+        </div>
+
+        <div class="doc-panel" data-doc-panel="backup" hidden>
+          <h3 data-i18n="doc.bak.title">Snapshot &amp; Time-Machine Commands</h3>
+          <p data-i18n="doc.bak.body">Every .tpbak archive includes SHA-256 verification and consistent SQLite online backups. Restore automatically creates a pre-restore safety snapshot.</p>
+          <div class="code-box">
+            <div class="code-head">
+              <span>PowerShell</span>
+              <button class="copy-btn" type="button" data-copy-target="doc-bak-code">Copy</button>
+            </div>
+            <pre><code id="doc-bak-code"># Create a protected golden snapshot (exempt from auto-pruning)
+.\MyProduct-Setup-1.4.0.exe --backup `
+  --dir "C:\Apps\MyProduct" `
+  --backup-dir "D:\Backups\MyProduct" `
+  --backup-tag "stable-release" `
+  --backup-lock
+
+# Roll back from snapshot ID or imported .tpbak file
+.\MyProduct-Setup-1.4.0.exe --restore "1798614131-000000-stable-release" `
+  --dir "C:\Apps\MyProduct" `
+  --backup-dir "D:\Backups\MyProduct"</code></pre>
+          </div>
+          <div class="doc-link-row">
+            <a class="doc-link" href="https://github.com/jaon13/tinpack/wiki/Time-Machine-Backup-and-Restore" target="_blank" rel="noopener">Wiki: Time-Machine Backup →</a>
+          </div>
+        </div>
+
+        <div class="doc-panel" data-doc-panel="roadmap" hidden>
+          <h3 data-i18n="doc.rm.title">Project Roadmap &amp; Safety Guarantees</h3>
+          <p data-i18n="doc.rm.body">Milestones 1 through 3 are implemented and covered by automated unit and end-to-end tests. Delta auto-updating and visual builder are next.</p>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Milestone</th>
+                  <th data-i18n="doc.rm.th2">Status</th>
+                  <th data-i18n="doc.rm.th3">Deliverables</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>M1</strong></td><td class="st-done">Done</td><td><code>tinpack.toml</code>, <code>TNPK</code> PE overlay, <code>ActionJournal</code>, silent CLI</td></tr>
+                <tr><td><strong>M2</strong></td><td class="st-done">Done</td><td>5-format config merge, SQLite WAL migrate, <code>.tpbak</code> backup, Diff, Win32</td></tr>
+                <tr><td><strong>M3</strong></td><td class="st-done">Done</td><td>Design B floating <code>egui</code> UI, adaptive dock, Explorer picker, WARP fallback</td></tr>
+                <tr><td><strong>M4</strong></td><td class="st-plan">Planned</td><td><code>bsdiff+zstd</code> + Ed25519 delta feeds, <code>tinpack-updater.exe</code></td></tr>
+                <tr><td><strong>M5</strong></td><td class="st-plan">Planned</td><td><code>TinPack Studio</code> visual GUI builder</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety & Reliability -->
+    <section id="safety" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker amber" data-i18n="safe.kicker">Safety &amp; Engineering</div>
+          <h2 data-i18n="safe.title">Strict Rust Guardrails &amp; Zero Silent Failure</h2>
+        </div>
+        <div class="sec-grid">
+          <article class="card">
+            <h3 data-i18n="safe.c1.title">Integrity Verified</h3>
+            <p data-i18n="safe.c1.body">CRC32 and SHA-256 verify PE overlay payloads and .tpbak snapshots. Tampered archives are rejected before modifying disk.</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="safe.c2.title">Denied Panics &amp; Audits</h3>
+            <p data-i18n="safe.c2.body">Workspace lints deny unwrap(), panic!(), todo!(), and undocumented unsafe blocks. All unsafe Win32 code is isolated in win32.rs.</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="safe.c3.title">Permissive Licensing</h3>
+            <p data-i18n="safe.c3.body">MIT OR Apache-2.0 dual license checked by cargo-deny. Zero telemetry, zero external proxies, zero VC++/WebView2 runtimes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>TinPack</strong> · <span data-i18n="foot.note">MIT OR Apache-2.0 · Pure Rust Windows Installer, Sibling to tinbox.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/jaon13/tinpack" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/jaon13/tinpack/wiki" target="_blank" rel="noopener">Wiki</a>
+        <a href="https://github.com/jaon13/tinbox" target="_blank" rel="noopener">tinbox</a>
+        <a href="https://github.com/jaon13/tinpack/blob/main/docs/SPEC.md" target="_blank" rel="noopener">SPEC</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

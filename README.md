@@ -1,0 +1,118 @@
+# TinPack
+
+**Native Windows standard installer, time-machine backup (`.tpbak`), and delta auto-updater** — built from scratch in pure Rust (sibling utility to [tinbox](https://github.com/jaon13/tinbox)), featuring a single self-extracting `Setup.exe` PE overlay container, 5-format config deep-merge, WAL-safe SQLite migrations with a 3-tab Pre-Flight Diff, and a floating **Design B (Aura Orb & Spatial Sheet)** `egui`/`eframe` desktop UI with zero external runtime dependencies.
+
+Dual-licensed under **`MIT OR Apache-2.0`** · **Windows 10/11 (x64)** · **Pure Rust (Edition 2024)** · **[Official Site (GitHub Pages)](https://jaon13.github.io/tinpack/)** · **[Wiki](https://github.com/jaon13/tinpack/wiki)**
+
+---
+
+## Launch Video (24s)
+
+[![TinPack 24s Launch Video](docs/screenshots/tinpack-thumb-en.png)](https://youtu.be/Fm0Mc_HBOAE)
+
+- **English (24s, 1080p60):** [https://youtu.be/Fm0Mc_HBOAE](https://youtu.be/Fm0Mc_HBOAE)
+- **한국어 (24초, 1080p60):** [https://youtu.be/WAKdZBBhHw4](https://youtu.be/WAKdZBBhHw4)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    TOML["tinpack.toml"] --> PACK["tinpack build (crates/packer)"]
+    STUB["tinpack-stub.exe"] --> PACK
+    PACK --> EXE["Single Setup.exe<br/>PE Overlay + 64B TNPK Footer"]
+
+    EXE --> UI["Design B Floating UI<br/>(crates/ui · egui/eframe)"]
+    EXE --> CLI["Silent CLI (/S, --diff, --json-progress)"]
+
+    UI --> CORE["tinpack-core (Rust)"]
+    CLI --> CORE
+
+    CORE --> MERGE["Config Deep-Merge<br/>JSON · YAML · TOML · INI · XML"]
+    CORE --> DB["SQLite WAL-Safe Migrations<br/>+ Pre-Flight Diff Preview"]
+    CORE --> BAK[".tpbak Snapshots<br/>Golden Lock · Retention · Export"]
+    CORE --> WIN["Win32 Native Layer<br/>Restart Mgr · Registry · Services · UAC"]
+```
+
+- **Zero Recompilation Packing**: `tinpack build` appends compressed payload bytes (`tar + zstd`) and a CRC32/SHA-256 verified `TNPK` footer directly to a pre-built `tinpack-stub.exe`, cleanly supporting post-build Authenticode signing (`--sign-cmd`).
+- **Atomic Rollback (`ActionJournal`)**: Every file write, config merge, registry edit, shortcut, and SQLite migration is journaled and rolled back on failure.
+- **Time-Machine Backup (`.tpbak`)**: Online SQLite hot backups, SHA-256 tamper verification, golden/locked snapshots, auto pre-upgrade / pre-uninstall / pre-restore safety snapshots, and air-gap export/import.
+
+## Key Features
+
+- **Design B Floating Native UI (`crates/ui`)**:
+  - Unified **`420×468`** Spatial Sheet + collapsible **`64×64` / `156×64` Aura Orb** with 3-stage smart morphing.
+  - Strict install-state adaptive dock: fresh installs show `[Install | Options]` only; installed apps hide `Install` and show `[Manage | Options | Backup? | Update?]`.
+  - Unconfigured features stay invisible (`config_updates`, `db_migrations`, `services`, `backup`, `update`, `EULA`).
+  - Native Windows Explorer folder picker (`rfd::FileDialog`) with automatic `HWND_TOPMOST` drop/restore.
+  - Live **Dark / Light / System** themes, **KO / EN** toggle (zero-jargon enforced by unit test), hardware `wgpu` + automatic **Microsoft WARP** software fallback.
+- **5-Format Config Deep-Merge**: `JSON`, `YAML`, `TOML`, `INI`, and `XML` with user-value preservation, `preserve_if_modified` sidecars, and case-insensitive sensitive key masking.
+- **WAL-Safe DB Migrations + 3-Tab Diff**: Bundled `rusqlite` `0.41` with `_tinpack_migrations` tracking, transactional rollback, non-mutating schema preview, and unified `ChangePreview` (`--diff` & GUI modal).
+- **Silent Enterprise Deployment**: `/S`, `--answers`, `--set`, `--dry-run`, `--diff`, `--close-apps`, `--json-progress`, and MSI-compatible exit codes (`0`, `1602`, `1603`, `1618`, `1638`, `3010`).
+
+## Desktop GUI Preview (`tinpack-ui`)
+
+### Floating Aura Orb (Auto-Collapses While Installing)
+
+| Dark Theme | Light Theme |
+|---|---|
+| ![TinPack Floating Orb Dark](docs/screenshots/en/dark/ui_orb.png) | ![TinPack Floating Orb Light](docs/screenshots/en/light/ui_orb.png) |
+
+### Dark Theme (English)
+
+| Install | Options | Manage (Installed) |
+|---|---|---|
+| ![TinPack Install Dark](docs/screenshots/en/dark/ui_install.png) | ![TinPack Options Dark](docs/screenshots/en/dark/ui_options.png) | ![TinPack Manage Dark](docs/screenshots/en/dark/ui_manage.png) |
+| **Backup (`.tpbak`)** | **Update** | **Pre-Flight Diff Preview** |
+| ![TinPack Backup Dark](docs/screenshots/en/dark/ui_backup.png) | ![TinPack Update Dark](docs/screenshots/en/dark/ui_update.png) | ![TinPack Diff Dark](docs/screenshots/en/dark/ui_diff.png) |
+
+### Light Theme (English)
+
+| Install (Light) | Backup (Light) | Pre-Flight Diff (Light) |
+|---|---|---|
+| ![TinPack Install Light](docs/screenshots/en/light/ui_install.png) | ![TinPack Backup Light](docs/screenshots/en/light/ui_backup.png) | ![TinPack Diff Light](docs/screenshots/en/light/ui_diff.png) |
+
+## Quickstart
+
+```powershell
+# Build & verify the workspace
+cargo build --workspace
+cargo test --workspace
+
+# 1. Create and validate a starter manifest
+.\target\debug\tinpack.exe init --dir .\my-app --name MyProduct
+.\target\debug\tinpack.exe validate --manifest .\my-app\tinpack.toml
+
+# 2. Pack a single self-extracting Setup.exe (optional --sign-cmd)
+.\target\debug\tinpack.exe build `
+  --manifest .\my-app\tinpack.toml `
+  --stub .\target\debug\tinpack-stub.exe `
+  --out .\dist\MyProduct-Setup-1.0.0.exe
+
+# 3. Preview the Design B UI without touching disk
+.\target\debug\tinpack-stub.exe --ui-demo
+.\target\debug\tinpack-stub.exe --ui-demo-installed
+
+# 4. Silent deployment & snapshot backup
+.\dist\MyProduct-Setup-1.0.0.exe --diff --dir "C:\Apps\MyProduct"
+.\dist\MyProduct-Setup-1.0.0.exe /S --dir "C:\Apps\MyProduct" --close-apps
+.\dist\MyProduct-Setup-1.0.0.exe --backup --dir "C:\Apps\MyProduct" --backup-tag "golden" --backup-lock
+```
+
+## Milestone Roadmap
+
+| Milestone | Status | Scope |
+|---|---|---|
+| **M1** | Done | Workspace foundation, `tinpack.toml`, `TNPK` single-EXE overlay, `ActionJournal`, silent CLI lifecycle |
+| **M2** | Done | 5-format config deep-merge, SQLite WAL-safe migrations, `.tpbak` backup/restore, `ChangePreview` diff, Win32 integration |
+| **M3** | Done | Design B floating `egui`/`eframe` UI (`Aura Orb` & `420×468` `Spatial Sheet`), adaptive dock, native Explorer picker, Dark/Light & KO/EN, WARP fallback |
+| **M4** | Planned | `crates/update` (`bsdiff+zstd` + Ed25519 static feeds), `crates/updater` (`tinpack-updater.exe`), `tinpack keygen/release` |
+| **M5** | Planned | `crates/studio` (`TinPack Studio` visual GUI builder) |
+
+## Documentation & Links
+
+- **[Official Site (GitHub Pages)](https://jaon13.github.io/tinpack/)** — Interactive bilingual showcase & docs hub (`site/`)
+- **[Wiki](wiki/Home.md)** — Full authoring, UI, merge/migration, backup, CLI, architecture, and troubleshooting guides
+- **[Architecture Specification](docs/SPEC.md)** — Detailed design specification
+- **Sibling Remotion Launch Video**: `..\TinPack-video` (EN & KO `1080p60` + Social Preview `1280×640`)
