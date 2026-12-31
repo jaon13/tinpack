@@ -591,6 +591,14 @@ pub fn bring_window_to_front_by_title(title: &str) -> bool {
     imp::bring_window_to_front_by_title(title)
 }
 
+/// Attach to the parent process console when stdout and stderr are both unattached.
+///
+/// Leaves redirected pipes/files untouched so CLI callers and automated tests continue to
+/// capture stdout and stderr reliably when compiled with `windows_subsystem = "windows"`.
+pub fn attach_parent_console_if_needed() {
+    imp::attach_parent_console_if_needed();
+}
+
 #[cfg(windows)]
 #[allow(unsafe_code)]
 mod imp {
@@ -602,14 +610,17 @@ mod imp {
     use windows_sys::Win32::Foundation::{
         CloseHandle, ERROR_ALREADY_EXISTS, ERROR_FILE_NOT_FOUND, ERROR_MORE_DATA,
         ERROR_PATH_NOT_FOUND, ERROR_SERVICE_ALREADY_RUNNING, ERROR_SERVICE_DOES_NOT_EXIST,
-        ERROR_SERVICE_NOT_ACTIVE, ERROR_SUCCESS, FALSE, GetLastError, HANDLE, RECT, TRUE,
-        WAIT_OBJECT_0,
+        ERROR_SERVICE_NOT_ACTIVE, ERROR_SUCCESS, FALSE, GetLastError, HANDLE, INVALID_HANDLE_VALUE,
+        RECT, TRUE, WAIT_OBJECT_0,
     };
     use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, DeleteObject, SetWindowRgn};
     use windows_sys::Win32::Security::{
         GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation,
     };
     use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+    use windows_sys::Win32::System::Console::{
+        ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_ERROR_HANDLE, STD_OUTPUT_HANDLE,
+    };
     use windows_sys::Win32::System::Registry::{
         HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_SET_VALUE, REG_DWORD,
         REG_EXPAND_SZ, REG_MULTI_SZ, REG_OPTION_NON_VOLATILE, REG_SZ, RegCloseKey, RegCreateKeyExW,
@@ -1919,6 +1930,24 @@ mod imp {
             SetForegroundWindow(hwnd) != 0
         }
     }
+
+    pub(super) fn attach_parent_console_if_needed() {
+        // SAFETY: `GetStdHandle` takes a standard handle selector constant and has no memory
+        // preconditions; returned handles are inspected for null / INVALID_HANDLE_VALUE only.
+        let (out_h, err_h) = unsafe {
+            (
+                GetStdHandle(STD_OUTPUT_HANDLE),
+                GetStdHandle(STD_ERROR_HANDLE),
+            )
+        };
+        let out_missing = out_h.is_null() || out_h == INVALID_HANDLE_VALUE;
+        let err_missing = err_h.is_null() || err_h == INVALID_HANDLE_VALUE;
+        if out_missing && err_missing {
+            // SAFETY: Attaching to the parent console is safe when neither stdout nor stderr is
+            // already bound to a pipe/file handle; failure simply means no parent console exists.
+            let _attached = unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
+        }
+    }
 }
 
 #[cfg(not(windows))]
@@ -2033,6 +2062,8 @@ mod imp {
     pub(super) fn bring_window_to_front_by_title(_title: &str) -> bool {
         false
     }
+
+    pub(super) fn attach_parent_console_if_needed() {}
 }
 
 #[cfg(test)]

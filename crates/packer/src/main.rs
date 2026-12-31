@@ -362,13 +362,20 @@ fn cmd_build(
 
     let tmp_dir = tempfile::tempdir().map_err(|e| TinPackError::io(out_path, e))?;
 
-    // If signing is enabled, sign a bare copy of the stub BEFORE embedding/packing so
-    // `internal/uninstall.exe` and the outer SFX base retain valid Authenticode signatures.
-    let active_stub: PathBuf = if let Some(ref cmd) = sign_cmd {
-        let signed_stub = tmp_dir.path().join("tinpack-stub-signed.exe");
-        fs::copy(stub_path, &signed_stub).map_err(|e| TinPackError::io(&signed_stub, e))?;
-        run_sign_command(cmd, &signed_stub)?;
-        signed_stub
+    // If a custom icon/logo or signing command is configured, prepare a dedicated stub copy
+    // BEFORE embedding/packing so both `internal/uninstall.exe` and the outer Setup.exe carry
+    // the target application's icon and valid Authenticode signature.
+    let exe_icon = resolve_exe_icon_source(&manifest, base_dir);
+    let active_stub: PathBuf = if exe_icon.is_some() || sign_cmd.is_some() {
+        let prepared_stub = tmp_dir.path().join("tinpack-stub-prepared.exe");
+        fs::copy(stub_path, &prepared_stub).map_err(|e| TinPackError::io(&prepared_stub, e))?;
+        if let Some(ref icon_path) = exe_icon {
+            tinpack_core::pe_icon::embed_icon_into_exe(&prepared_stub, icon_path)?;
+        }
+        if let Some(ref cmd) = sign_cmd {
+            run_sign_command(cmd, &prepared_stub)?;
+        }
+        prepared_stub
     } else {
         stub_path.to_path_buf()
     };
@@ -704,6 +711,7 @@ fn collect_auxiliary_files(
 
     // [branding] & [install] optional assets -> branding/<filename>
     let branding_candidates = [
+        manifest.branding.icon.as_str(),
         manifest.branding.logo.as_str(),
         manifest.branding.banner.as_str(),
         manifest.install.arp_icon.as_str(),
@@ -712,7 +720,7 @@ fn collect_auxiliary_files(
     ];
     for raw in branding_candidates {
         let trimmed = raw.trim();
-        if trimmed.is_empty() {
+        if trimmed.is_empty() || trimmed.contains("${") {
             continue;
         }
         let disk = base_dir.join(trimmed);
@@ -731,6 +739,38 @@ fn collect_auxiliary_files(
     }
 
     Ok(aux)
+}
+
+fn resolve_exe_icon_source(manifest: &TinPackManifest, base_dir: &Path) -> Option<PathBuf> {
+    let icon_raw = manifest.branding.icon.trim();
+    if !icon_raw.is_empty() {
+        let p = base_dir.join(icon_raw);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let arp_raw = manifest.install.arp_icon.trim();
+    if !arp_raw.is_empty()
+        && !arp_raw.contains("${")
+        && arp_raw.to_ascii_lowercase().ends_with(".ico")
+    {
+        let p = base_dir.join(arp_raw);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let logo_raw = manifest.branding.logo.trim();
+    if !logo_raw.is_empty() {
+        let p = base_dir.join(logo_raw);
+        if p.is_file()
+            && p.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("ico") || e.eq_ignore_ascii_case("png"))
+        {
+            return Some(p);
+        }
+    }
+    None
 }
 
 fn normalize_aux_rel(raw: &str) -> String {

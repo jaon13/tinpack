@@ -29,10 +29,12 @@ pub fn render_sheet(
     render_header(ui, state, palette, logo_tex);
     ui.add_space(4.0);
 
-    let show_dock = matches!(
-        state.view,
-        View::Install | View::Options | View::Backup | View::Update
-    ) || (state.is_installed() && state.view == View::Maintenance);
+    let dock_tabs = state.effective_dock_tabs();
+    let show_dock = dock_tabs.len() > 1
+        && (matches!(
+            state.view,
+            View::Install | View::Options | View::Backup | View::Update
+        ) || (state.is_installed() && state.view == View::Maintenance));
     let toast_active = state
         .toast
         .as_ref()
@@ -274,63 +276,88 @@ fn render_install(
 
 fn render_options(ui: &mut egui::Ui, state: &mut UiState, palette: &Palette) {
     let s = state.locale.strings();
-    let presets = [
-        (s.preset_std, state.preset == Preset::Standard),
-        (s.preset_svc, state.preset == Preset::WithService),
-        (s.preset_min, state.preset == Preset::Minimal),
-    ];
-    if let Some(idx) = segmented_pill_track(ui, &presets, true, palette) {
-        state.preset = match idx {
-            0 => Preset::Standard,
-            1 => Preset::WithService,
-            _ => Preset::Minimal,
-        };
-    }
-
-    let (data_change_clicked, _) = folder_card(
-        ui,
-        s.data_folder_label,
-        &state.data_dir.to_string_lossy(),
-        Some(s.change_btn),
-        None,
-        palette,
-    );
-    if data_change_clicked {
-        pick_folder_native(state, FolderTarget::Data);
-    }
-
-    card_frame(palette).show(ui, |ui| {
-        ui.set_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(s.scope_label).color(palette.text_muted));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let lbl = match state.scope {
-                    InstallScope::PerMachine => s.all_users,
-                    InstallScope::PerUser => s.current_user,
-                };
-                if compact_pill_button(ui, lbl, palette) {
-                    state.scope = match state.scope {
-                        InstallScope::PerMachine => InstallScope::PerUser,
-                        InstallScope::PerUser => InstallScope::PerMachine,
-                    };
-                }
-            });
-        });
+    if state.flags.show_presets {
         if state.flags.show_service {
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(s.port_label).color(palette.text_muted));
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.add_sized(
-                        [90.0, 26.0],
-                        egui::TextEdit::singleline(&mut state.port).margin(Margin::symmetric(8, 4)),
-                    );
+            let presets = [
+                (s.preset_std, state.preset == Preset::Standard),
+                (s.preset_svc, state.preset == Preset::WithService),
+                (s.preset_min, state.preset == Preset::Minimal),
+            ];
+            if let Some(idx) = segmented_pill_track(ui, &presets, true, palette) {
+                state.apply_preset(match idx {
+                    0 => Preset::Standard,
+                    1 => Preset::WithService,
+                    _ => Preset::Minimal,
                 });
-            });
+            }
+        } else {
+            let presets = [
+                (s.preset_std, state.preset != Preset::Minimal),
+                (s.preset_min, state.preset == Preset::Minimal),
+            ];
+            if let Some(idx) = segmented_pill_track(ui, &presets, true, palette) {
+                state.apply_preset(if idx == 0 {
+                    Preset::Standard
+                } else {
+                    Preset::Minimal
+                });
+            }
         }
-    });
+    }
 
-    if state.flags.show_config || state.flags.show_db || state.flags.show_backup {
+    if state.flags.show_data_dir {
+        let (data_change_clicked, _) = folder_card(
+            ui,
+            s.data_folder_label,
+            &state.data_dir.to_string_lossy(),
+            Some(s.change_btn),
+            None,
+            palette,
+        );
+        if data_change_clicked {
+            pick_folder_native(state, FolderTarget::Data);
+        }
+    }
+
+    if state.flags.show_scope || state.flags.show_service {
+        card_frame(palette).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            if state.flags.show_scope {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(s.scope_label).color(palette.text_muted));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let lbl = match state.scope {
+                            InstallScope::PerMachine => s.all_users,
+                            InstallScope::PerUser => s.current_user,
+                        };
+                        if compact_pill_button(ui, lbl, palette) {
+                            state.scope = match state.scope {
+                                InstallScope::PerMachine => InstallScope::PerUser,
+                                InstallScope::PerUser => InstallScope::PerMachine,
+                            };
+                        }
+                    });
+                });
+            }
+            if state.flags.show_scope && state.flags.show_service {
+                ui.separator();
+            }
+            if state.flags.show_service {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(s.port_label).color(palette.text_muted));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.add_sized(
+                            [90.0, 26.0],
+                            egui::TextEdit::singleline(&mut state.port)
+                                .margin(Margin::symmetric(8, 4)),
+                        );
+                    });
+                });
+            }
+        });
+    }
+
+    if state.flags.show_config || state.flags.show_db {
         card_frame(palette).show(ui, |ui| {
             if state.flags.show_config {
                 ui.horizontal(|ui| {

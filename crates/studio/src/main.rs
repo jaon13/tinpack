@@ -1,4 +1,5 @@
 //! `tinpack-studio.exe` — Visual GUI builder & live Design B previewer for TinPack installers.
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
 
 mod app;
 mod builder;

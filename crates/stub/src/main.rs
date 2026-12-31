@@ -1,11 +1,12 @@
 //! `tinpack-stub.exe` — Self-extracting installer and standalone maintenance runtime.
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use clap::Parser;
-use tinpack_core::archive::read_manifest_from_packed_exe;
+use tinpack_core::archive::read_ui_bundle_from_packed_exe;
 use tinpack_core::container::{ContainerKind, inspect_container};
 use tinpack_core::engine::{
     InstallOptions, run_backup, run_install, run_restore, run_uninstall_with_options,
@@ -126,10 +127,34 @@ fn main() {
             }
         })
         .collect();
+    if should_attach_parent_console(&args) {
+        win32::attach_parent_console_if_needed();
+    }
     let cli = Cli::parse_from(args);
     let code = run(cli);
     // Use process::exit so Windows receives full MSI exit codes (> 255 such as 1603/1638/3010).
     std::process::exit(code);
+}
+
+fn should_attach_parent_console(args: &[String]) -> bool {
+    args.iter().skip(1).any(|arg| {
+        matches!(
+            arg.as_str(),
+            "-h" | "--help"
+                | "-V"
+                | "--version"
+                | "-q"
+                | "--quiet"
+                | "--dry-run"
+                | "--diff"
+                | "--backup"
+                | "--restore"
+                | "--uninstall"
+                | "--repair"
+                | "--modify"
+                | "--json-progress"
+        )
+    })
 }
 
 fn run(cli: Cli) -> i32 {
@@ -175,6 +200,7 @@ fn run(cli: Cli) -> i32 {
             demo_mode: true,
             smoke_exit_ms: cli.smoke_exit_ms,
             capture_dir: cli.capture_dir,
+            brand_logo_bytes: None,
         };
         return match launch_installer_ui(cfg) {
             Ok(code) => code,
@@ -287,8 +313,8 @@ fn run(cli: Cli) -> i32 {
         };
         let ui_cfg = match &kind {
             ContainerKind::Packed { footer, .. } => {
-                let manifest = match read_manifest_from_packed_exe(&exe_path, footer) {
-                    Ok(m) => m,
+                let bundle = match read_ui_bundle_from_packed_exe(&exe_path, footer) {
+                    Ok(b) => b,
                     Err(err) => return map_error_to_exit(&err, &logger),
                 };
                 let existing_receipt = InstallReceipt::load_optional(&install_target)
@@ -296,7 +322,7 @@ fn run(cli: Cli) -> i32 {
                     .flatten();
                 UiLaunchConfig {
                     exe_path: exe_path.clone(),
-                    manifest,
+                    manifest: bundle.manifest,
                     existing_receipt,
                     initial_dir: cli.dir.clone(),
                     initial_scope: parsed_scope,
@@ -305,6 +331,7 @@ fn run(cli: Cli) -> i32 {
                     demo_mode: false,
                     smoke_exit_ms: cli.smoke_exit_ms,
                     capture_dir: None,
+                    brand_logo_bytes: bundle.logo_bytes,
                 }
             }
             ContainerKind::Standalone => {
@@ -330,6 +357,7 @@ fn run(cli: Cli) -> i32 {
                     demo_mode: false,
                     smoke_exit_ms: cli.smoke_exit_ms,
                     capture_dir: None,
+                    brand_logo_bytes: None,
                 }
             }
         };

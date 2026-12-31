@@ -59,7 +59,10 @@ pub fn run_sign_command(sign_cmd_template: &str, target_file: &Path) -> Result<(
 
     let full_cmd = build_sign_command(template, target_file);
     let output = if cfg!(windows) {
-        Command::new("cmd").args(["/C", &full_cmd]).output()
+        let mut cmd = Command::new("cmd");
+        cmd.args(["/C", &full_cmd]);
+        hide_console_window(&mut cmd);
+        cmd.output()
     } else {
         Command::new("sh").args(["-c", &full_cmd]).output()
     }
@@ -346,8 +349,24 @@ fn check_registry_rule(check: &CheckRegistryDef) -> Result<bool> {
     Ok(satisfied)
 }
 
+fn hide_console_window(cmd: &mut Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = cmd;
+    }
+}
+
 fn check_dotnet_rule(check: &CheckDotnetDef, ctx: &ExecutionContext<'_>) -> bool {
-    let output = match Command::new("dotnet").arg("--list-runtimes").output() {
+    let mut cmd = Command::new("dotnet");
+    cmd.arg("--list-runtimes");
+    hide_console_window(&mut cmd);
+    let output = match cmd.output() {
         Ok(out) => out,
         Err(err) => {
             ctx.logger
@@ -383,15 +402,16 @@ fn check_file_version_rule(check: &CheckFileVersionDef, ctx: &ExecutionContext<'
     }
 
     if cfg!(windows) {
-        let output = Command::new("powershell")
-            .args([
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                "(Get-Item -LiteralPath $env:TINPACK_CHECK_PATH).VersionInfo.FileVersion",
-            ])
-            .env("TINPACK_CHECK_PATH", path)
-            .output();
+        let mut cmd = Command::new("powershell");
+        cmd.args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "(Get-Item -LiteralPath $env:TINPACK_CHECK_PATH).VersionInfo.FileVersion",
+        ])
+        .env("TINPACK_CHECK_PATH", path);
+        hide_console_window(&mut cmd);
+        let output = cmd.output();
         match output {
             Ok(out) if out.status.success() => {
                 let ver_text = String::from_utf8_lossy(&out.stdout);
@@ -417,7 +437,10 @@ fn check_file_version_rule(check: &CheckFileVersionDef, ctx: &ExecutionContext<'
 }
 
 fn check_cmd_rule(check: &CheckCmdDef) -> bool {
-    let Ok(output) = Command::new(&check.program).args(&check.args).output() else {
+    let mut cmd = Command::new(&check.program);
+    cmd.args(&check.args);
+    hide_console_window(&mut cmd);
+    let Ok(output) = cmd.output() else {
         return false;
     };
     output.status.code() == Some(check.expect_exit)
@@ -1445,19 +1468,19 @@ impl Action for HookAction {
     }
 
     fn execute(&mut self, ctx: &mut ExecutionContext<'_>) -> Result<ActionOutcome> {
-        let mut child = Command::new(&self.program)
-            .args(&self.args)
+        let mut cmd = Command::new(&self.program);
+        cmd.args(&self.args)
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .map_err(|e| {
-                ctx.logger
-                    .error(&format!("failed to spawn hook '{}': {e}", self.phase));
-                TinPackError::HookFailed {
-                    phase: self.phase.clone(),
-                    exit_code: -1,
-                }
-            })?;
+            .stderr(Stdio::piped());
+        hide_console_window(&mut cmd);
+        let mut child = cmd.spawn().map_err(|e| {
+            ctx.logger
+                .error(&format!("failed to spawn hook '{}': {e}", self.phase));
+            TinPackError::HookFailed {
+                phase: self.phase.clone(),
+                exit_code: -1,
+            }
+        })?;
 
         let stdout_handle = child.stdout.take().map(drain_stream);
         let stderr_handle = child.stderr.take().map(drain_stream);

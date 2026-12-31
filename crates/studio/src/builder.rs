@@ -174,14 +174,26 @@ fn execute_build(req: &BuildRequest, tx: &Sender<BuildEvent>) -> Result<(), Stri
     }
 
     let tmp_dir = TempDirGuard::new("tinpack_studio_build")?;
-    let active_stub: PathBuf = if let Some(ref cmd) = req.sign_cmd {
-        emit(tx, BuildEvent::Progress(35));
-        emit(tx, BuildEvent::Log("Signing bare stub copy…".to_owned()));
-        let signed_stub = tmp_dir.path().join("tinpack-stub-signed.exe");
-        fs::copy(&req.stub_path, &signed_stub)
-            .map_err(|e| format!("failed copying stub for signing: {e}"))?;
-        run_sign_command(cmd, &signed_stub).map_err(|e| e.to_string())?;
-        signed_stub
+    let exe_icon = resolve_exe_icon_source(&req.manifest, &req.base_dir);
+    let active_stub: PathBuf = if exe_icon.is_some() || req.sign_cmd.is_some() {
+        let prepared_stub = tmp_dir.path().join("tinpack-stub-prepared.exe");
+        fs::copy(&req.stub_path, &prepared_stub)
+            .map_err(|e| format!("failed copying stub for icon/signing: {e}"))?;
+        if let Some(ref icon_path) = exe_icon {
+            emit(tx, BuildEvent::Progress(28));
+            emit(
+                tx,
+                BuildEvent::Log(format!("Embedding PE icon from {}", icon_path.display())),
+            );
+            tinpack_core::pe_icon::embed_icon_into_exe(&prepared_stub, icon_path)
+                .map_err(|e| e.to_string())?;
+        }
+        if let Some(ref cmd) = req.sign_cmd {
+            emit(tx, BuildEvent::Progress(35));
+            emit(tx, BuildEvent::Log("Signing bare stub copy…".to_owned()));
+            run_sign_command(cmd, &prepared_stub).map_err(|e| e.to_string())?;
+        }
+        prepared_stub
     } else {
         req.stub_path.clone()
     };
@@ -354,7 +366,68 @@ fn collect_auxiliary_files(
         }
     }
 
+    // [branding] & [install] optional assets -> branding/<filename>
+    let branding_candidates = [
+        manifest.branding.icon.as_str(),
+        manifest.branding.logo.as_str(),
+        manifest.branding.banner.as_str(),
+        manifest.install.arp_icon.as_str(),
+        manifest.install.license_ko.as_str(),
+        manifest.install.license_en.as_str(),
+    ];
+    for raw in branding_candidates {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() || trimmed.contains("${") {
+            continue;
+        }
+        let disk = base_dir.join(trimmed);
+        if !disk.is_file() {
+            continue;
+        }
+        if let Some(name) = disk.file_name().and_then(|s| s.to_str()) {
+            let arch = format!("branding/{name}");
+            if seen.insert(arch.clone()) {
+                aux.push(AuxiliaryFileSpec {
+                    archive_path: arch,
+                    disk_path: disk,
+                });
+            }
+        }
+    }
+
     Ok(aux)
+}
+
+fn resolve_exe_icon_source(manifest: &TinPackManifest, base_dir: &Path) -> Option<PathBuf> {
+    let icon_raw = manifest.branding.icon.trim();
+    if !icon_raw.is_empty() {
+        let p = base_dir.join(icon_raw);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let arp_raw = manifest.install.arp_icon.trim();
+    if !arp_raw.is_empty()
+        && !arp_raw.contains("${")
+        && arp_raw.to_ascii_lowercase().ends_with(".ico")
+    {
+        let p = base_dir.join(arp_raw);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let logo_raw = manifest.branding.logo.trim();
+    if !logo_raw.is_empty() {
+        let p = base_dir.join(logo_raw);
+        if p.is_file()
+            && p.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("ico") || e.eq_ignore_ascii_case("png"))
+        {
+            return Some(p);
+        }
+    }
+    None
 }
 
 struct TempDirGuard {

@@ -119,6 +119,13 @@ def main() -> int:
             if src.is_file():
                 shutil.copy2(src, payload_dir / name)
 
+        assets_dir = tmp_root / "assets"
+        assets_dir.mkdir(parents=True, exist_ok=True)
+        for icon_name in ("tinpack.ico", "tinpack-64.png"):
+            src = repo_root / "assets" / icon_name
+            if src.is_file():
+                shutil.copy2(src, assets_dir / icon_name)
+
         manifest_path = tmp_root / "tinpack.toml"
         manifest_path.write_text(manifest_text, encoding="utf-8", newline="\n")
 

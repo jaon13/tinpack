@@ -175,15 +175,29 @@ impl TinPackApp {
             .capture_dir
             .clone()
             .map(capture::CaptureController::new);
+        let custom_logo = config.brand_logo_bytes.clone();
         let state = UiState::from_config(config);
         let palette = apply_brand_theme(&cc.egui_ctx, state.accent, &state.manifest.branding.theme);
 
-        let logo_tex = decode_rgba_image(SEALED_TINPACK_64_PNG)
-            .ok()
+        let logo_tex = custom_logo
+            .as_deref()
+            .and_then(|bytes| decode_rgba_image(bytes).ok())
             .map(|(px, w, h)| {
                 let img = rgba_to_color_image(&px, w, h);
                 cc.egui_ctx
-                    .load_texture("tinpack_default_logo", img, TextureOptions::LINEAR)
+                    .load_texture("tinpack_brand_logo", img, TextureOptions::LINEAR)
+            })
+            .or_else(|| {
+                decode_rgba_image(SEALED_TINPACK_64_PNG)
+                    .ok()
+                    .map(|(px, w, h)| {
+                        let img = rgba_to_color_image(&px, w, h);
+                        cc.egui_ctx.load_texture(
+                            "tinpack_default_logo",
+                            img,
+                            TextureOptions::LINEAR,
+                        )
+                    })
             });
 
         Self {
@@ -399,7 +413,12 @@ fn run_with_renderer(config: UiLaunchConfig, use_warp: bool) -> Result<i32> {
     if config.manifest.ui.always_on_top {
         viewport = viewport.with_always_on_top();
     }
-    if let Ok((rgba, width, height)) = decode_rgba_image(SEALED_TINPACK_256_PNG) {
+    let icon_decoded = config
+        .brand_logo_bytes
+        .as_deref()
+        .and_then(|bytes| decode_rgba_image(bytes).ok())
+        .or_else(|| decode_rgba_image(SEALED_TINPACK_256_PNG).ok());
+    if let Some((rgba, width, height)) = icon_decoded {
         viewport = viewport.with_icon(Arc::new(egui::IconData {
             rgba,
             width,

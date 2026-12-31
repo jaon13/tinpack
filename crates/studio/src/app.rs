@@ -34,6 +34,8 @@ pub struct StudioApp {
     preview_worker: WorkerBridge,
     build_bridge: BuildBridge,
     logo_tex: Option<TextureHandle>,
+    preview_logo_tex: Option<TextureHandle>,
+    preview_logo_key: Option<String>,
     capture: Option<StudioCaptureController>,
 }
 
@@ -65,6 +67,7 @@ impl StudioApp {
             demo_mode: true,
             smoke_exit_ms: None,
             capture_dir: None,
+            brand_logo_bytes: None,
         });
         sync_preview_state(&state, &mut preview_state);
 
@@ -74,8 +77,39 @@ impl StudioApp {
             preview_worker: WorkerBridge::default(),
             build_bridge: BuildBridge::default(),
             logo_tex,
+            preview_logo_tex: None,
+            preview_logo_key: None,
             capture: capture_dir.map(StudioCaptureController::new),
         }
+    }
+
+    fn refresh_preview_logo_texture(&mut self, ctx: &egui::Context) {
+        let logo_raw = self.state.manifest.branding.logo.trim();
+        let resolved_path = if logo_raw.is_empty() {
+            None
+        } else {
+            let base = self
+                .state
+                .manifest_path
+                .as_deref()
+                .and_then(|p| p.parent())
+                .unwrap_or_else(|| std::path::Path::new("."));
+            let p = base.join(logo_raw);
+            p.is_file().then_some(p)
+        };
+        let key = resolved_path
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned());
+        if key == self.preview_logo_key {
+            return;
+        }
+        self.preview_logo_key = key;
+        self.preview_logo_tex = resolved_path.and_then(|path| {
+            let bytes = fs::read(path).ok()?;
+            let (px, w, h) = decode_rgba_image(&bytes).ok()?;
+            let img = rgba_to_color_image(&px, w, h);
+            Some(ctx.load_texture("studio_preview_brand_logo", img, TextureOptions::LINEAR))
+        });
     }
 
     /// Open a manifest file on startup when `--open <tinpack.toml>` is supplied.
@@ -472,7 +506,9 @@ impl StudioApp {
                 }
 
                 ui.add_space(12.0);
+                self.refresh_preview_logo_texture(ctx);
                 sync_preview_state(&self.state, &mut self.preview_state);
+                let active_preview_logo = self.preview_logo_tex.as_ref().or(self.logo_tex.as_ref());
 
                 // Keep embedded preview visuals faithful to manifest theme independently of Studio chrome.
                 let prev_visuals = ui.ctx().style().visuals.clone();
@@ -487,7 +523,7 @@ impl StudioApp {
                         &preview_palette,
                         &scoped_visuals,
                         &mut self.preview_state,
-                        self.logo_tex.as_ref(),
+                        active_preview_logo,
                     );
                 } else {
                     let preview_w = SHEET_SIZE.x;
@@ -513,7 +549,7 @@ impl StudioApp {
                         &mut sheet_ui,
                         &mut self.preview_state,
                         &preview_palette,
-                        self.logo_tex.as_ref(),
+                        active_preview_logo,
                         &self.preview_worker,
                     );
                 }

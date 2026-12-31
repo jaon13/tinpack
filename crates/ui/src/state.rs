@@ -9,7 +9,7 @@ use tinpack_core::backup::{self, SnapshotMeta};
 use tinpack_core::diff::ChangePreview;
 use tinpack_core::engine::resolve_install_dir;
 use tinpack_core::manifest::{
-    InstallScope, InterpolationContext, TinPackManifest, UiMode, interpolate,
+    InstallScope, InstallScopeMode, InterpolationContext, TinPackManifest, UiMode, interpolate,
 };
 use tinpack_core::receipt::InstallReceipt;
 use tinpack_core::win32::{self, LockedProcessInfo};
@@ -89,6 +89,9 @@ pub enum DiffContext {
 /// Adaptive visibility flags derived from `tinpack.toml` (unconfigured features stay hidden).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AdaptiveFlags {
+    pub show_presets: bool,
+    pub show_data_dir: bool,
+    pub show_scope: bool,
     pub show_config: bool,
     pub show_db: bool,
     pub show_backup: bool,
@@ -101,15 +104,32 @@ impl AdaptiveFlags {
     /// Compute visibility strictly from what the manifest defines and enables.
     #[must_use]
     pub fn from_manifest(manifest: &TinPackManifest) -> Self {
+        let show_service = !manifest.services.is_empty();
+        let has_optional_components = manifest.components.iter().any(|c| !c.required);
+        let show_db = !manifest.db_migrations.is_empty();
         Self {
+            show_presets: show_service || has_optional_components,
+            show_data_dir: manifest.wizard.fields.iter().any(|f| f.id == "data_dir") || show_db,
+            show_scope: manifest.install.scope == InstallScopeMode::Selectable,
             show_config: !manifest.config_updates.is_empty(),
-            show_db: !manifest.db_migrations.is_empty(),
+            show_db,
             show_backup: manifest.backup.enabled,
             show_update: manifest.update.enabled,
-            show_service: !manifest.services.is_empty(),
+            show_service,
             show_eula: !manifest.install.license_ko.trim().is_empty()
                 || !manifest.install.license_en.trim().is_empty(),
         }
+    }
+
+    /// Whether the Options view has at least one visible control to display.
+    #[must_use]
+    pub const fn has_options(&self) -> bool {
+        self.show_presets
+            || self.show_data_dir
+            || self.show_scope
+            || self.show_service
+            || self.show_config
+            || self.show_db
     }
 }
 
@@ -141,6 +161,7 @@ pub struct UiLaunchConfig {
     pub demo_mode: bool,
     pub smoke_exit_ms: Option<u64>,
     pub capture_dir: Option<PathBuf>,
+    pub brand_logo_bytes: Option<Vec<u8>>,
 }
 
 /// Full mutable state of the TinPack Design B UI.
@@ -366,9 +387,16 @@ impl UiState {
     #[must_use]
     pub fn effective_dock_tabs(&self) -> Vec<View> {
         if !self.is_installed() {
-            return vec![View::Install, View::Options];
+            let mut tabs = vec![View::Install];
+            if self.flags.has_options() {
+                tabs.push(View::Options);
+            }
+            return tabs;
         }
-        let mut tabs = vec![View::Maintenance, View::Options];
+        let mut tabs = vec![View::Maintenance];
+        if self.flags.has_options() {
+            tabs.push(View::Options);
+        }
         if self.flags.show_backup {
             tabs.push(View::Backup);
         }
@@ -376,6 +404,22 @@ impl UiState {
             tabs.push(View::Update);
         }
         tabs
+    }
+
+    /// Apply a component selection preset and synchronize `selected_components`.
+    pub fn apply_preset(&mut self, preset: Preset) {
+        self.preset = preset;
+        self.selected_components = self
+            .manifest
+            .components
+            .iter()
+            .filter(|c| match preset {
+                Preset::Minimal => c.required,
+                Preset::Standard => c.required || c.default_selected,
+                Preset::WithService => true,
+            })
+            .map(|c| c.id.clone())
+            .collect();
     }
 
     /// Required disk space in bytes, adding backup headroom when auto-backup is toggled on.
@@ -525,16 +569,96 @@ source = "dist/core"
 
     #[test]
     fn adaptive_flags_hide_unconfigured_features() {
+        // Tinbox-like minimal manifest: default selectable scope, single required component.
         let m = sample_manifest();
         let flags = AdaptiveFlags::from_manifest(&m);
+        assert!(!flags.show_presets);
+        assert!(!flags.show_data_dir);
+        assert!(flags.show_scope);
         assert!(!flags.show_config);
         assert!(!flags.show_db);
         assert!(!flags.show_backup);
         assert!(!flags.show_update);
         assert!(!flags.show_service);
         assert!(!flags.show_eula);
+        assert!(flags.has_options());
 
         let st = UiState::from_config(UiLaunchConfig {
+            exe_path: PathBuf::from("Setup.exe"),
+            manifest: m.clone(),
+            existing_receipt: None,
+            initial_dir: None,
+            initial_scope: Some(InstallScope::PerUser),
+            initial_backup_dir: None,
+            force_warp: true,
+            demo_mode: true,
+            smoke_exit_ms: None,
+            capture_dir: None,
+            brand_logo_bytes: None,
+        });
+        assert_eq!(st.effective_dock_tabs(), vec![View::Install, View::Options]);
+        assert!(st.eula_accepted);
+
+        // Locked scope + no optional features -> hide Options tab entirely.
+        let mut locked = m;
+        locked.install.scope = InstallScopeMode::PerUser;
+        let locked_flags = AdaptiveFlags::from_manifest(&locked);
+        assert!(!locked_flags.show_scope);
+        assert!(!locked_flags.has_options());
+        let st_locked = UiState::from_config(UiLaunchConfig {
+            exe_path: PathBuf::from("Setup.exe"),
+            manifest: locked,
+            existing_receipt: None,
+            initial_dir: None,
+            initial_scope: Some(InstallScope::PerUser),
+            initial_backup_dir: None,
+            force_warp: true,
+            demo_mode: true,
+            smoke_exit_ms: None,
+            capture_dir: None,
+            brand_logo_bytes: None,
+        });
+        assert_eq!(st_locked.effective_dock_tabs(), vec![View::Install]);
+    }
+
+    #[test]
+    fn adaptive_flags_enable_presets_and_data_dir_when_configured() {
+        let m = TinPackManifest::from_toml_str(
+            r#"
+[app]
+id = "com.example.opt"
+name = "OptTest"
+version = "1.0.0"
+
+[install]
+scope = "per_user"
+
+[[components]]
+id = "core"
+source = "dist/core"
+required = true
+
+[[components]]
+id = "extras"
+source = "dist/extras"
+required = false
+default_selected = true
+
+[[wizard.fields]]
+id = "data_dir"
+kind = "folder"
+default = "${install_dir}\\data"
+"#,
+        )
+        .unwrap();
+        let flags = AdaptiveFlags::from_manifest(&m);
+        assert!(flags.show_presets);
+        assert!(flags.show_data_dir);
+        assert!(!flags.show_scope);
+        assert!(!flags.show_service);
+        assert!(flags.has_options());
+
+        let mut st = UiState::from_config(UiLaunchConfig {
             exe_path: PathBuf::from("Setup.exe"),
             manifest: m,
             existing_receipt: None,
@@ -545,9 +669,15 @@ source = "dist/core"
             demo_mode: true,
             smoke_exit_ms: None,
             capture_dir: None,
+            brand_logo_bytes: None,
         });
-        assert_eq!(st.effective_dock_tabs(), vec![View::Install, View::Options]);
-        assert!(st.eula_accepted);
+        st.apply_preset(Preset::Minimal);
+        assert_eq!(st.selected_components, BTreeSet::from(["core".to_owned()]));
+        st.apply_preset(Preset::Standard);
+        assert_eq!(
+            st.selected_components,
+            BTreeSet::from(["core".to_owned(), "extras".to_owned()])
+        );
     }
 
     #[test]
@@ -569,6 +699,7 @@ source = "dist/core"
             demo_mode: true,
             smoke_exit_ms: None,
             capture_dir: None,
+            brand_logo_bytes: None,
         });
         assert_eq!(st.effective_dock_tabs(), vec![View::Install, View::Options]);
         assert!(!st.auto_backup);
@@ -604,6 +735,7 @@ source = "dist/core"
             demo_mode: true,
             smoke_exit_ms: None,
             capture_dir: None,
+            brand_logo_bytes: None,
         });
         assert_eq!(
             installed.effective_dock_tabs(),

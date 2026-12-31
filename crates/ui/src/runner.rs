@@ -403,10 +403,12 @@ fn build_install_options(
     close_apps: bool,
 ) -> InstallOptions {
     let mut answers = state.wizard_answers.clone();
-    answers.insert(
-        "data_dir".to_owned(),
-        state.data_dir.to_string_lossy().into_owned(),
-    );
+    if state.flags.show_data_dir {
+        answers.insert(
+            "data_dir".to_owned(),
+            state.data_dir.to_string_lossy().into_owned(),
+        );
+    }
     if state.flags.show_service {
         answers.insert("http_port".to_owned(), state.port.clone());
     }

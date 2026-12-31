@@ -297,6 +297,110 @@ pub fn build_payload_archive_with_aux(
     })
 }
 
+/// Manifest and optional branding logo bytes read from a packed EXE header/aux entries.
+#[derive(Debug, Clone)]
+pub struct PackedUiBundle {
+    pub manifest: TinPackManifest,
+    pub logo_bytes: Option<Vec<u8>>,
+}
+
+/// Read `manifest.json` and optional `branding/<logo>` asset from a packed TinPack EXE
+/// in a single streaming pass, stopping before the main `payload/` entries.
+pub fn read_ui_bundle_from_packed_exe(
+    exe_path: &Path,
+    footer: &ContainerFooter,
+) -> Result<PackedUiBundle> {
+    let mut file = File::open(exe_path).map_err(|e| TinPackError::io(exe_path, e))?;
+    file.seek(SeekFrom::Start(footer.payload_offset))
+        .map_err(|e| TinPackError::io(exe_path, e))?;
+    let decoder = zstd::Decoder::new(file.take(footer.payload_len))
+        .map_err(|e| TinPackError::io(exe_path, e))?;
+    let mut archive = Archive::new(decoder);
+
+    let mut manifest: Option<TinPackManifest> = None;
+    let mut priority_keys: Vec<String> = Vec::new();
+    let mut best_rank: Option<usize> = None;
+    let mut logo_bytes: Option<Vec<u8>> = None;
+
+    for entry_res in archive
+        .entries()
+        .map_err(|e| TinPackError::io(exe_path, e))?
+    {
+        let mut entry = entry_res.map_err(|e| TinPackError::io(exe_path, e))?;
+        let raw_path = entry
+            .path()
+            .map_err(|e| TinPackError::io(exe_path, e))?
+            .to_string_lossy()
+            .into_owned();
+        let norm_key = match validate_safe_rel_path(&raw_path) {
+            Ok(safe) => normalize_rel_key(&safe),
+            Err(_) => continue,
+        };
+
+        if norm_key == MANIFEST_ENTRY_PATH {
+            let mut buf = Vec::new();
+            entry
+                .read_to_end(&mut buf)
+                .map_err(|e| TinPackError::io(exe_path, e))?;
+            let m: TinPackManifest = serde_json::from_slice(&buf)?;
+            m.validate()?;
+            priority_keys = branding_logo_priority_keys(&m);
+            manifest = Some(m);
+            continue;
+        }
+
+        if manifest.is_some()
+            && (norm_key.starts_with(PAYLOAD_PREFIX) || norm_key == PAYLOAD_META_PATH)
+        {
+            break;
+        }
+
+        if norm_key.starts_with("branding/")
+            && let Some(rank) = priority_keys.iter().position(|k| k == &norm_key)
+            && best_rank.is_none_or(|prev| rank < prev)
+        {
+            let mut buf = Vec::new();
+            entry
+                .read_to_end(&mut buf)
+                .map_err(|e| TinPackError::io(exe_path, e))?;
+            best_rank = Some(rank);
+            logo_bytes = Some(buf);
+        }
+    }
+
+    let manifest = manifest.ok_or_else(|| {
+        TinPackError::InvalidFooter("manifest.json missing from payload".to_owned())
+    })?;
+    Ok(PackedUiBundle {
+        manifest,
+        logo_bytes,
+    })
+}
+
+fn branding_logo_priority_keys(manifest: &TinPackManifest) -> Vec<String> {
+    let mut keys = Vec::new();
+    let arp_candidate = {
+        let trimmed = manifest.install.arp_icon.trim();
+        if trimmed.contains("${") { "" } else { trimmed }
+    };
+    for raw in [
+        manifest.branding.logo.trim(),
+        manifest.branding.icon.trim(),
+        arp_candidate,
+    ] {
+        if raw.is_empty() {
+            continue;
+        }
+        if let Some(file_name) = Path::new(raw).file_name().and_then(|s| s.to_str()) {
+            let key = format!("branding/{file_name}");
+            if !keys.contains(&key) {
+                keys.push(key);
+            }
+        }
+    }
+    keys
+}
+
 /// Read `manifest.json` from a packed TinPack EXE without extracting application files.
 pub fn read_manifest_from_packed_exe(
     exe_path: &Path,
@@ -586,5 +690,72 @@ source = "dist/core"
             .get("db_migrations/0001_init.sql")
             .unwrap();
         assert_eq!(fs::read(mig_out).unwrap(), b"CREATE TABLE t (id INTEGER);");
+    }
+
+    #[test]
+    fn read_ui_bundle_extracts_brand_logo_and_skips_payload() {
+        let dir = tempfile::tempdir().unwrap();
+        let app_file = dir.path().join("app.exe");
+        let logo_file = dir.path().join("logo.png");
+        let icon_file = dir.path().join("app.ico");
+        fs::write(&app_file, b"payload-binary").unwrap();
+        fs::write(&logo_file, b"png-logo-bytes").unwrap();
+        fs::write(&icon_file, b"ico-icon-bytes").unwrap();
+
+        let manifest = TinPackManifest::from_toml_str(
+            r#"
+[app]
+id = "com.example.brand"
+name = "BrandApp"
+version = "1.0.0"
+
+[branding]
+icon = "assets/app.ico"
+logo = "assets/logo.png"
+
+[[components]]
+id = "core"
+source = "dist/core"
+"#,
+        )
+        .unwrap();
+
+        let payload_path = dir.path().join("payload.tar.zst");
+        let stub_path = dir.path().join("stub.bin");
+        let out_exe = dir.path().join("Setup.exe");
+        fs::write(&stub_path, b"MZfake_stub").unwrap();
+
+        build_payload_archive_with_aux(
+            &manifest,
+            &[ArchiveFileSpec {
+                rel_path: "app.exe".to_owned(),
+                disk_path: app_file,
+                component: "core".to_owned(),
+                preserve_if_modified: false,
+            }],
+            &[
+                AuxiliaryFileSpec {
+                    archive_path: "branding/logo.png".to_owned(),
+                    disk_path: logo_file,
+                },
+                AuxiliaryFileSpec {
+                    archive_path: "branding/app.ico".to_owned(),
+                    disk_path: icon_file,
+                },
+            ],
+            None,
+            &payload_path,
+            3,
+        )
+        .unwrap();
+
+        let footer =
+            crate::container::pack_single_exe(&stub_path, &payload_path, &out_exe, 0).unwrap();
+        let bundle = read_ui_bundle_from_packed_exe(&out_exe, &footer).unwrap();
+        assert_eq!(bundle.manifest.app.name, "BrandApp");
+        assert_eq!(
+            bundle.logo_bytes.as_deref(),
+            Some(b"png-logo-bytes".as_slice())
+        );
     }
 }

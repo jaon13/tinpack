@@ -678,7 +678,15 @@ fn run_command_line(cmdline: &str, label: &str) -> Result<()> {
             "{label} command is empty"
         )));
     };
-    let status = Command::new(program).args(args).status().map_err(|e| {
+    let mut cmd = Command::new(program);
+    cmd.args(args);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    let status = cmd.status().map_err(|e| {
         TinPackError::DbMigration(format!("failed to start {label} '{program}': {e}"))
     })?;
     if !status.success() {

@@ -170,6 +170,8 @@ impl Default for UiSection {
 pub struct BrandingSection {
     pub accent_color: String,
     pub theme: String,
+    #[serde(default)]
+    pub icon: String,
     pub logo: String,
     pub banner: String,
 }
@@ -179,6 +181,7 @@ impl Default for BrandingSection {
         Self {
             accent_color: "#2563EB".to_owned(),
             theme: "system".to_owned(),
+            icon: String::new(),
             logo: String::new(),
             banner: String::new(),
         }

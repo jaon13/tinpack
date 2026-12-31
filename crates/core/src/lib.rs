@@ -14,6 +14,7 @@ pub mod exit_codes;
 pub mod journal;
 pub mod logging;
 pub mod manifest;
+pub mod pe_icon;
 pub mod receipt;
 pub mod win32;
 

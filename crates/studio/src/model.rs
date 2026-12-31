@@ -349,14 +349,24 @@ pub fn available_preview_screens(
     manifest: &TinPackManifest,
     mode: PreviewMode,
 ) -> Vec<PreviewScreen> {
+    let flags = AdaptiveFlags::from_manifest(manifest);
     match mode {
-        PreviewMode::FreshInstall => vec![PreviewScreen::Install, PreviewScreen::Options],
+        PreviewMode::FreshInstall => {
+            let mut list = vec![PreviewScreen::Install];
+            if flags.has_options() {
+                list.push(PreviewScreen::Options);
+            }
+            list
+        }
         PreviewMode::Installed => {
-            let mut list = vec![PreviewScreen::Manage, PreviewScreen::Options];
-            if manifest.backup.enabled {
+            let mut list = vec![PreviewScreen::Manage];
+            if flags.has_options() {
+                list.push(PreviewScreen::Options);
+            }
+            if flags.show_backup {
                 list.push(PreviewScreen::Backup);
             }
-            if manifest.update.enabled {
+            if flags.show_update {
                 list.push(PreviewScreen::Update);
             }
             list.push(PreviewScreen::Diff);
@@ -595,6 +605,7 @@ mod tests {
             demo_mode: true,
             smoke_exit_ms: None,
             capture_dir: None,
+            brand_logo_bytes: None,
         });
 
         studio.manifest.backup.enabled = true;

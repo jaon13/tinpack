@@ -669,14 +669,7 @@ pub fn run_install(
             InstallScope::PerMachine => RegHive::Hklm,
             InstallScope::PerUser => RegHive::Hkcu,
         };
-        let arp_icon = if manifest.install.arp_icon.trim().is_empty() {
-            None
-        } else {
-            Some(resolve_target_path(
-                &install_dir,
-                &interpolate(&manifest.install.arp_icon, &interp_ctx),
-            ))
-        };
+        let arp_icon = resolve_arp_display_icon(&manifest, &install_dir, &interp_ctx);
         actions.push(Box::new(ArpRegistrationAction::new(
             arp_hive,
             manifest.app.id.clone(),
@@ -1481,6 +1474,33 @@ fn collect_lock_check_paths(install_dir: &Path, file_ops: &[FilePlanOp]) -> Vec<
         paths.push(full);
     }
     paths
+}
+
+fn resolve_arp_display_icon(
+    manifest: &TinPackManifest,
+    install_dir: &Path,
+    ctx: &InterpolationContext,
+) -> Option<PathBuf> {
+    let raw = manifest.install.arp_icon.trim();
+    if !raw.is_empty() {
+        let interpolated = interpolate(raw, ctx);
+        let candidate = resolve_target_path(install_dir, &interpolated);
+        let looks_like_build_src = !raw.contains("${")
+            && (raw.contains("..")
+                || Path::new(raw).is_absolute()
+                || (raw.contains('/') && !candidate.exists()));
+        if !looks_like_build_src && (raw.contains("${") || candidate.exists()) {
+            return Some(candidate);
+        }
+    }
+    let launch_exe = manifest.install.launch_exe.trim();
+    if !launch_exe.is_empty() {
+        return Some(resolve_target_path(
+            install_dir,
+            &interpolate(launch_exe, ctx),
+        ));
+    }
+    Some(install_dir.join("uninstall.exe"))
 }
 
 fn resolve_target_path(install_dir: &Path, raw: &str) -> PathBuf {
