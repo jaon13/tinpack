@@ -19,7 +19,7 @@ cargo test --workspace
 
 La compilación genera:
 - `target\debug\tinpack.exe` — Empaquetador CLI, validador, generador de esquema e inspector
-- `target\debug\tinpack-stub.exe` — Instalador autoextraíble y tiempo de ejecución de mantenimiento independiente (con interfaz Design B integrada)
+- `target\debug\tinpack-stub.exe` — Instalador autoextraíble y tiempo de ejecución de mantenimiento independiente (con interfaz flotante integrada)
 
 ---
 

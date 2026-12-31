@@ -24,7 +24,7 @@ use crate::model::{StudioState, StudioTheme};
 #[derive(Debug, Parser)]
 #[command(
     name = "tinpack-studio",
-    about = "TinPack Studio visual installer builder with live Design B preview"
+    about = "TinPack Studio visual installer builder with live Floating UI preview"
 )]
 struct Cli {
     /// Open an existing `tinpack.toml` manifest on launch.

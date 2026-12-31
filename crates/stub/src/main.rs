@@ -93,10 +93,10 @@ struct Cli {
     /// Stream NDJSON progress events to stdout.
     #[arg(long)]
     json_progress: bool,
-    /// Launch the Design B UI in interactive preview mode without touching disk.
+    /// Launch the Floating UI in interactive preview mode without touching disk.
     #[arg(long)]
     ui_demo: bool,
-    /// Launch the Design B UI demo simulating an already-installed product.
+    /// Launch the Floating UI demo simulating an already-installed product.
     #[arg(long)]
     ui_demo_installed: bool,
     /// Force software WARP rendering fallback for the UI.

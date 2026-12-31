@@ -14,7 +14,7 @@ $env:TINPACK_FORCE_WARP = "1"
 
 ### 2. Installation fails because another program is locking files
 TinPack uses the Windows **Restart Manager** to identify locking processes:
-- In the **Design B UI**, the **Lock** screen lists blocking applications with a **Close Apps & Continue** action.
+- In the **Floating UI**, the **Lock** screen lists blocking applications with a **Close Apps & Continue** action.
 - In **silent CLI mode**, pass `--close-apps`.
 
 ### 3. Exit code `1638` ("Higher version installed")
@@ -30,7 +30,7 @@ In `always_on_top` floating mode, TinPack calls `with_native_dialog` to temporar
 Every `.tpbak` archive stores SHA-256 digests for `snapshot.json`, every archived file, and the outer archive. If a file was truncated during transfer or edited manually, TinPack refuses to restore it to protect your installation. Re-export the archive or pick another snapshot.
 
 ### 7. Where are installer logs saved?
-By default, TinPack writes structured JSONL logs via `default_log_path("tinpack-stub")` under the user's temp/app-data log folder. Override the path explicitly with `--log C:\path\to\install.jsonl`, or click **View Logs** inside the Design B UI's running/error screens.
+By default, TinPack writes structured JSONL logs via `default_log_path("tinpack-stub")` under the user's temp/app-data log folder. Override the path explicitly with `--log C:\path\to\install.jsonl`, or click **View Logs** inside the Floating UI's running/error screens.
 
 ### 8. Does TinPack require WebView2, .NET, or VC++ Redistributable?
-No. Both `tinpack.exe` and `tinpack-stub.exe` (including the Design B UI) are compiled in pure Rust with bundled SQLite (`rusqlite` `bundled` feature). Zero external frameworks are required.
+No. Both `tinpack.exe` and `tinpack-stub.exe` (including the Floating UI) are compiled in pure Rust with bundled SQLite (`rusqlite` `bundled` feature). Zero external frameworks are required.

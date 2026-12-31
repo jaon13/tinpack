@@ -39,7 +39,7 @@ For PostgreSQL, MySQL, or custom CLI migration tools, TinPack supports previewin
 
 ## 3. Unified 3-Tab Pre-Flight Diff (`diff.rs`)
 
-Both headless CLI (`--diff` / `--json-progress`) and the Design B GUI (`View Changes` modal) share the exact same `ChangePreview` engine:
+Both headless CLI (`--diff` / `--json-progress`) and the Floating GUI (`View Changes` modal) share the exact same `ChangePreview` engine:
 
 | Tab | Contents |
 |---|---|

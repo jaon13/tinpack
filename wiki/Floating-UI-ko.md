@@ -1,8 +1,8 @@
-<p align="right">🌐 <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI">English</a> · <strong>한국어</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ja">日本語</a></p>
+<p align="right">🌐 <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI">English</a> · <strong>한국어</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-ja">日本語</a></p>
 
-# Design B 플로팅 UI (`crates/ui`)
+# 플로팅 UI (`crates/ui`)
 
-TinPack은 **Design B: Aura Orb & Spatial Sheet** 레이아웃을 사용하는 순수 Rust **`egui`/`eframe` 0.31** 데스크톱 인터페이스(`tinpack-ui`)를 제공합니다. 외부 런타임 종속성 없이(WebView2 없음, Electron 없음, VC++ 재배포 가능 패키지 없음) 단일 `Setup.exe` 바이너리에서 곧바로 실행됩니다.
+TinPack은 **Floating UI (Aura Orb & Spatial Sheet)** 레이아웃을 사용하는 순수 Rust **`egui`/`eframe` 0.31** 데스크톱 인터페이스(`tinpack-ui`)를 제공합니다. 외부 런타임 종속성 없이(WebView2 없음, Electron 없음, VC++ 재배포 가능 패키지 없음) 단일 `Setup.exe` 바이너리에서 곧바로 실행됩니다.
 
 ---
 

@@ -14,7 +14,7 @@ $env:TINPACK_FORCE_WARP = "1"
 
 ### 2. 因其他程序占用文件导致安装失败
 TinPack 使用 Windows **Restart Manager** 识别占用文件的进程：
-- 在 **Design B 界面**中，**Lock（锁定）**界面会列出阻塞进程，并提供**关闭应用并继续（Close Apps & Continue）**操作。
+- 在 **悬浮界面**中，**Lock（锁定）**界面会列出阻塞进程，并提供**关闭应用并继续（Close Apps & Continue）**操作。
 - 在**静默 CLI 模式**下，传入 `--close-apps`。
 
 ### 3. 退出码 `1638`（“已安装更高版本”）
@@ -30,7 +30,7 @@ TinPack 使用 Windows **Restart Manager** 识别占用文件的进程：
 每个 `.tpbak` 归档都为 `snapshot.json`、每个归档文件以及外部归档本体保存了 SHA-256 摘要。如果文件在传输过程中被截断或被手动编辑，TinPack 会拒绝还原以保护你的安装环境。请重新导出归档或选择其他快照。
 
 ### 7. 安装日志保存在哪里？
-默认情况下，TinPack 通过 `default_log_path("tinpack-stub")` 将结构化 JSONL 日志写入用户的临时/应用数据日志目录。你可以通过 `--log C:\path\to\install.jsonl` 显式指定路径，或在 Design B 界面的运行中/错误页面点击**查看日志（View Logs）**。
+默认情况下，TinPack 通过 `default_log_path("tinpack-stub")` 将结构化 JSONL 日志写入用户的临时/应用数据日志目录。你可以通过 `--log C:\path\to\install.jsonl` 显式指定路径，或在 悬浮界面的运行中/错误页面点击**查看日志（View Logs）**。
 
 ### 8. TinPack 是否需要 WebView2、.NET 或 VC++ 运行库？
-不需要。`tinpack.exe` 与 `tinpack-stub.exe`（包含 Design B 界面）均以纯 Rust 编译，并内置了 SQLite（`rusqlite` `bundled` 特性），零外部框架依赖。
+不需要。`tinpack.exe` 与 `tinpack-stub.exe`（包含 悬浮界面）均以纯 Rust 编译，并内置了 SQLite（`rusqlite` `bundled` 特性），零外部框架依赖。

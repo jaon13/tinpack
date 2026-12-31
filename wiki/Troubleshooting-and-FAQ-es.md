@@ -14,7 +14,7 @@ $env:TINPACK_FORCE_WARP = "1"
 
 ### 2. La instalación falla porque otro programa está bloqueando archivos
 TinPack utiliza **Windows Restart Manager** para identificar los procesos que bloquean archivos:
-- En la **interfaz Design B**, la pantalla **Lock** enumera las aplicaciones que bloquean con una acción **Cerrar apps y continuar**.
+- En la **interfaz flotante**, la pantalla **Lock** enumera las aplicaciones que bloquean con una acción **Cerrar apps y continuar**.
 - En el **modo CLI silencioso**, pase `--close-apps`.
 
 ### 3. Código de salida `1638` ("Hay una versión más reciente instalada")
@@ -30,7 +30,7 @@ En el modo flotante `always_on_top`, TinPack llama a `with_native_dialog` para d
 Cada archivo `.tpbak` almacena resúmenes SHA-256 para `snapshot.json`, cada archivo incluido y el archivo exterior. Si un archivo se truncó durante la transferencia o se editó manualmente, TinPack rechaza restaurarlo para proteger su instalación. Vuelva a exportar el archivo o elija otra instantánea.
 
 ### 7. ¿Dónde se guardan los registros del instalador?
-Por defecto, TinPack escribe registros JSONL estructurados mediante `default_log_path("tinpack-stub")` en la carpeta temporal o de datos de aplicación de registros del usuario. Anule la ruta explícitamente con `--log C:\path\to\install.jsonl`, o haga clic en **Ver registros** dentro de las pantallas de ejecución o error de la interfaz Design B.
+Por defecto, TinPack escribe registros JSONL estructurados mediante `default_log_path("tinpack-stub")` en la carpeta temporal o de datos de aplicación de registros del usuario. Anule la ruta explícitamente con `--log C:\path\to\install.jsonl`, o haga clic en **Ver registros** dentro de las pantallas de ejecución o error de la interfaz flotante.
 
 ### 8. ¿Requiere TinPack WebView2, .NET o VC++ Redistributable?
-No. Tanto `tinpack.exe` como `tinpack-stub.exe` (incluida la interfaz Design B) están compilados en Rust puro con SQLite integrado (función `bundled` de `rusqlite`). No se requiere ningún entorno de ejecución externo.
+No. Tanto `tinpack.exe` como `tinpack-stub.exe` (incluida la interfaz flotante) están compilados en Rust puro con SQLite integrado (función `bundled` de `rusqlite`). No se requiere ningún entorno de ejecución externo.

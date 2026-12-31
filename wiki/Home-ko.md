@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>순수 Rust 기반 네이티브 Windows 표준 설치 프로그램, 타임머신 백업 (<code>.tpbak</code>) 및 델타 자동 업데이터</strong><br />
-  단일 자동 압축 해제 <code>Setup.exe</code> · 5종 설정 파일 딥 머지 · SQLite WAL 안전 마이그레이션 · 플로팅 Design B UI · <code>TinPack Studio</code>
+  단일 자동 압축 해제 <code>Setup.exe</code> · 5종 설정 파일 딥 머지 · SQLite WAL 안전 마이그레이션 · 플로팅 UI · <code>TinPack Studio</code>
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 <p align="center">
   <a href="https://jaon13.github.io/tinpack/"><strong>공식 사이트</strong></a> ·
   <a href="https://github.com/jaon13/tinpack/wiki/Quickstart-and-Authoring-ko"><strong>빠른 시작 및 패키징</strong></a> ·
-  <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko"><strong>Design B 플로팅 UI</strong></a> ·
+  <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-ko"><strong>플로팅 UI</strong></a> ·
   <a href="https://github.com/jaon13/tinpack/wiki/Delta-Auto-Updater-ko"><strong>델타 자동 업데이터</strong></a> ·
   <a href="https://github.com/jaon13/tinpack/wiki/TinPack-Studio-ko"><strong>TinPack Studio</strong></a> ·
   <a href="https://github.com/jaon13/tinpack/wiki/Architecture-and-Roadmap-ko"><strong>아키텍처 및 로드맵</strong></a>
@@ -41,7 +41,7 @@
 
 **TinPack**은 **순수 Rust**로 처음부터 개발된 네이티브 Windows 표준 설치 프로그램, 타임머신 백업(`.tpbak`), 델타 자동 업데이터로 [tinbox](https://github.com/jaon13/tinbox)의 자매 유틸리티입니다.
 
-PE 오버레이 컨테이너(`TNPK` 푸터, CRC32 + SHA-256)를 통해 애플리케이션을 **단일 자동 압축 해제 `Setup.exe`**로 패키징하고, 사용자 설정을 잃지 않으면서 **5종 설정 형식**을 딥 머지하며, 통합 3탭 **사전 Diff(Pre-Flight Diff)**와 함께 **WAL 안전 SQLite 마이그레이션**을 수행합니다. 또한 위변조를 검증하는 **`.tpbak` 스냅샷**을 저장하며, **외부 런타임 의존성이 전혀 없는** 플로팅 **Design B (Aura Orb & Spatial Sheet)** 네이티브 `egui`/`eframe` UI를 제공합니다.
+PE 오버레이 컨테이너(`TNPK` 푸터, CRC32 + SHA-256)를 통해 애플리케이션을 **단일 자동 압축 해제 `Setup.exe`**로 패키징하고, 사용자 설정을 잃지 않으면서 **5종 설정 형식**을 딥 머지하며, 통합 3탭 **사전 Diff(Pre-Flight Diff)**와 함께 **WAL 안전 SQLite 마이그레이션**을 수행합니다. 또한 위변조를 검증하는 **`.tpbak` 스냅샷**을 저장하며, **외부 런타임 의존성이 전혀 없는** 플로팅 **플로팅 UI (Aura Orb & Spatial Sheet)** 네이티브 `egui`/`eframe` UI를 제공합니다.
 
 ---
 
@@ -65,9 +65,9 @@ PE 오버레이 컨테이너(`TNPK` 푸터, CRC32 + SHA-256)를 통해 애플리
 |---|---|---|
 | **M1: 기반 구조 및 단일 EXE 컨테이너** | 구현 및 테스트 완료 | `tinpack.toml` 스키마, `TNPK` 64바이트 PE 오버레이, `ActionJournal` 원자적 롤백, 무인 `/S` 런타임 |
 | **M2: 핵심 액션, 병합, DB, 백업, Diff** | 구현 및 테스트 완료 | JSON/YAML/TOML/INI/XML 딥 머지, SQLite WAL 안전 마이그레이션, `.tpbak` 스냅샷, `ChangePreview` diff, Win32 서비스/바로가기/레지스트리/Restart Manager |
-| **M3: Design B 플로팅 네이티브 UI (`crates/ui`)** | 구현 및 테스트 완료 | `420×468` Aura Orb & Spatial Sheet, 적응형 설치 상태 독, 기본 탐색기 선택기, Dark/Light/System 테마, KO/EN 실시간 전환, 자동 WARP 폴백 |
+| **M3: 플로팅 UI 플로팅 네이티브 UI (`crates/ui`)** | 구현 및 테스트 완료 | `420×468` Aura Orb & Spatial Sheet, 적응형 설치 상태 독, 기본 탐색기 선택기, Dark/Light/System 테마, KO/EN 실시간 전환, 자동 WARP 폴백 |
 | **M4: 델타 자동 업데이터 (`crates/update`, `crates/updater`)** | 구현 및 테스트 완료 | 자동 전체 폴백을 지원하는 `bsdiff+zstd` 델타 패치, Ed25519 서명 정적 피드(`releases.json` + `.sig`), `tinpack keygen/release`, `tinpack-updater.exe` |
-| **M5: 시각적 빌더 (`TinPack Studio`, `crates/studio`)** | 구현 및 테스트 완료 | `tinpack.toml`용 6탭 시각적 GUI 빌더, 실시간 내장 Design B 미리보기(`Fresh`/`Installed`/`Orb`), Ed25519 키 생성, 원클릭 `Setup.exe` 빌드 |
+| **M5: 시각적 빌더 (`TinPack Studio`, `crates/studio`)** | 구현 및 테스트 완료 | `tinpack.toml`용 6탭 시각적 GUI 빌더, 실시간 내장 플로팅 UI 미리보기(`Fresh`/`Installed`/`Orb`), Ed25519 키 생성, 원클릭 `Setup.exe` 빌드 |
 
 ---
 
@@ -80,8 +80,8 @@ PE 오버레이 컨테이너(`TNPK` 푸터, CRC32 + SHA-256)를 통해 애플리
 | JSON Schema 내보내기 | `tinpack schema --out tinpack.schema.json` |
 | 단일 `Setup.exe` 빌드 | `tinpack build --manifest tinpack.toml --stub tinpack-stub.exe --out Setup.exe` |
 | 패키징된 EXE 검사 | `tinpack inspect Setup.exe --json` |
-| Design B UI 미리보기 (신규 설치) | `tinpack-stub.exe --ui-demo` |
-| Design B UI 미리보기 (설치됨) | `tinpack-stub.exe --ui-demo-installed` |
+| 플로팅 UI 미리보기 (신규 설치) | `tinpack-stub.exe --ui-demo` |
+| 플로팅 UI 미리보기 (설치됨) | `tinpack-stub.exe --ui-demo-installed` |
 | 무인 자동 설치 | `Setup.exe /S --dir "C:\Apps\MyProduct" --answers answers.toml` |
 | 수동 스냅샷 백업 | `Setup.exe --backup --dir "C:\Apps\MyProduct" --backup-tag "golden" --backup-lock` |
 | Ed25519 키쌍 생성 | `tinpack keygen --out ./keys` |
@@ -95,12 +95,12 @@ PE 오버레이 컨테이너(`TNPK` 푸터, CRC32 + SHA-256)를 통해 애플리
 ## 위키 페이지
 
 1. **[[빠른 시작 및 패키징|Quickstart-and-Authoring-ko]]** — 소스 빌드, `tinpack.toml` 레퍼런스, 패키징, 검사 및 `--sign-cmd` Authenticode 서명.
-2. **[[Design B 플로팅 UI|Design-B-Floating-UI-ko]]** — Aura Orb & Spatial Sheet(`420×468`), 스마트 모핑, 적응형 독 표시, 기본 탐색기 연동, Dark/Light 및 KO/EN.
+2. **[[플로팅 UI|Floating-UI-ko]]** — Aura Orb & Spatial Sheet(`420×468`), 스마트 모핑, 적응형 독 표시, 기본 탐색기 연동, Dark/Light 및 KO/EN.
 3. **[[설정 병합 및 DB 마이그레이션|Config-Merge-and-DB-Migrations-ko]]** — 5종 형식 딥 머지, 민감 키 마스킹, SQLite 마이그레이션 및 통합 3탭 Diff 미리보기.
 4. **[[타임머신 백업 및 복원|Time-Machine-Backup-and-Restore-ko]]** — `.tpbak` 아카이브 구조, SQLite 온라인 백업, 잠금 스냅샷, 보관 개수 정리 및 오프라인 내보내기/가져오기.
 5. **[[CLI 및 무인 배포|CLI-and-Silent-Deployment-ko]]** — `tinpack` 및 `tinpack-stub` 전체 CLI 레퍼런스, MSI 종료 코드 및 JSONL 로깅.
 6. **[[델타 자동 업데이터|Delta-Auto-Updater-ko]]** — `tinpack keygen/release`, `releases.json` + Ed25519 `.sig` 검증, `bsdiff+zstd` 델타 및 전체 폴백, `tinpack-updater.exe` CLI/JSON 규약.
-7. **[[TinPack Studio|TinPack-Studio-ko]]** — 시각적 GUI 빌더(`tinpack-studio.exe`), 6개 편집 탭, 실시간 내장 Design B 미리보기, Ed25519 키 생성, 원클릭 `Setup.exe` 빌드 및 CLI 플래그.
+7. **[[TinPack Studio|TinPack-Studio-ko]]** — 시각적 GUI 빌더(`tinpack-studio.exe`), 6개 편집 탭, 실시간 내장 플로팅 UI 미리보기, Ed25519 키 생성, 원클릭 `Setup.exe` 빌드 및 CLI 플래그.
 8. **[[아키텍처 및 로드맵|Architecture-and-Roadmap-ko]]** — 7개 크레이트 구조, PE 오버레이 바이너리 형식, `ActionJournal` 롤백, Win32 연동 및 M1–M5 로드맵(71/71 테스트 통과).
 9. **[[문제 해결 및 FAQ|Troubleshooting-and-FAQ-ko]]** — Restart Manager 잠금, WARP 폴백, UAC 권한 상승, 다운그레이드 방지 및 스냅샷 무결성.
 

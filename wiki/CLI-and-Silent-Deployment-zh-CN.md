@@ -43,8 +43,8 @@ TinPack 将打包构建工具（`tinpack.exe`）与安装/维护运行时（`tin
 | `--no-auto-backup` | 跳过升级前 / 卸载前自动快照 |
 | `--log <PATH>` | 自定义 JSONL 日志文件路径 |
 | `--json-progress` | 向标准输出（stdout）发送结构化 NDJSON 进度/结果事件 |
-| `--ui-demo` | 启动 Design B 界面预览（全新安装，不写入磁盘） |
-| `--ui-demo-installed` | 启动 Design B 界面预览（已安装状态） |
+| `--ui-demo` | 启动 悬浮界面预览（全新安装，不写入磁盘） |
+| `--ui-demo-installed` | 启动 悬浮界面预览（已安装状态） |
 | `--theme <dark\|light\|system>` | 在演示模式下覆盖界面主题 |
 | `--lang <ko\|en>` | 在演示模式下覆盖界面语言 |
 | `--force-warp` | 强制界面使用 Microsoft WARP 软件渲染器 |

@@ -2,41 +2,81 @@
 
 # TinPack Studio
 
-**TinPack Studio**（`tinpack-studio.exe`，`crates/studio`）是一款纯 Rust 可视化 GUI 构建器，用于编写 `tinpack.toml`、在内嵌的 **Design B（Aura Orb & Spatial Sheet）** 实时舞台中预览安装界面、生成 Ed25519 发布签名密钥，并一键构建单个自解压 `Setup.exe`。
+**TinPack Studio**（`tinpack-studio.exe`，`crates/studio`）是一款纯 Rust 可视化 GUI 构建器，用于编写 `tinpack.toml`、在内嵌的 **悬浮界面（Aura Orb & Spatial Sheet）** 实时舞台中预览安装界面、生成 Ed25519 发布签名密钥，并一键构建单个自解压 `Setup.exe`。
 
 它以可调整大小的 `1220×760` 桌面窗口运行（最小 `1040×660`），配备密封罐（Sealed Tin Pack）应用图标、硬件 `wgpu` 渲染以及自动 **Microsoft WARP** 软件渲染回退。
 
 ---
 
-## 1. 界面预览
+## 1. 可视化操作指南
 
-| 应用与品牌（深色） | 自动更新（浅色） |
-| :---: | :---: |
-| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_branding.png" width="460" alt="TinPack Studio Branding Dark" /><br /><sub>编辑应用名称、版本号、强调色与主题，右侧实时预览 Design B 效果。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/light/studio_update.png" width="460" alt="TinPack Studio Update Light" /><br /><sub>配置更新源与发布通道，并可一键生成 Ed25519 签名密钥对。</sub> |
-| **时间机器备份 / 快照备份 (.tpbak)（深色）** | **构建与 TOML（深色）** |
-| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_backup.png" width="460" alt="TinPack Studio Backup Dark" /><br /><sub>设置 `.tpbak` 时间机器备份 / 快照备份、自动备份时机与保留数量上限。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_build.png" width="460" alt="TinPack Studio Build Dark" /><br /><sub>查看实时生成的 `tinpack.toml`，并带进度日志一键构建 `Setup.exe`。</sub> |
+按照下图中的橙色编号标注，几分钟即可轻松创建你的第一个 `Setup.exe`。
+
+### A. 应用与品牌（`App & Branding` 标签页）
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_branding_manual.png" width="880" alt="TinPack Studio 应用与品牌标注指南" />
+</p>
+
+- **① 文件工具栏（`New / Open / Save / Save As`）**：新建清单、打开已有的 `tinpack.toml` 或保存当前修改。
+- **② 6 个编辑标签页侧栏**：按从上到下的顺序依次配置 `App & Branding` → `Files & Components` → `Config & DB` → `Backup (.tpbak)` → `Auto-Update` → `Build & TOML`。
+- **③ 应用标识信息**：填写唯一的 **App ID**（反向域名格式，例如 `com.example.myapp`）、应用名称（**Name**）、版本号（**Version**，SemVer 格式）、发布者（**Publisher**）和启动程序（**Launch EXE**）。
+- **④ 外观与行为**：选择强调色色块（或输入十六进制色值）、默认主题（**Theme**：`system` / `dark` / `light`）、默认语言（**Default Locale**：`ko` / `en`）、界面模式（**UI Mode**：`Floating Pod` / `Classic`），以及**置顶显示（Always on top）**和**运行时自动折叠（Auto-collapse on run）**等开关。
+- **⑤ 实时悬浮界面预览**：无需打包，每项修改都会实时呈现在右侧舞台中。点击顶部按钮可在 **`Fresh`**（全新安装）、**`Installed`**（已安装）和 **`Orb`**（悬浮球）模式之间切换。
+- **⑥ 状态、语言、主题与构建**：查看绿色 **`• Valid`** 校验胶囊（悬停可查看校验问题详情），切换 **`KO / EN`** 界面语言和 **`Dark / Light`** 外框主题，或直接点击 **`Build Setup.exe`** 开始打包。
 
 ---
 
-## 2. 4 步轻松构建你的第一个 `Setup.exe`
+### B. 时间机器备份 / 快照备份 (.tpbak)（`Backup (.tpbak)` 标签页）
 
-1. **填写应用信息与外观（`App & Branding`）**：输入产品名称、App ID、版本号、发布者、强调色和主题，右侧的 Design B 实时预览会立即同步变化。
-2. **选择文件与可选功能**：在 **`Files & Components`** 中浏览并选择要打包的文件夹。按需在 **`Config & DB`** 添加安全的配置合并或 SQLite 迁移，在 **`Backup`** 开启时间机器备份 / 快照备份 (`.tpbak`)，或在 **`Auto-Update`** 中配置带签名的自动更新并一键点击 **`Generate Ed25519 Keypair`** 生成密钥对。
-3. **实时核对最终用户界面**：在右侧预览栏切换 **`Fresh`**、**`Installed`** 和 **`Orb`**，所见即所得地确认用户实际看到的画面。未开启的功能会自动隐藏，不会出现多余按钮。
-4. **一键构建（`Build & TOML`）**：确认顶部状态胶囊为绿色 **`Valid`**，检查或复制生成的 `tinpack.toml`，选择输出的 `Setup.exe` 路径，点击 **`Build Setup.exe`** 即可完成打包。
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_backup_manual.png" width="880" alt="TinPack Studio 时间机器备份 / 快照备份 (.tpbak) 标注指南" />
+</p>
+
+- **① 备份开关与自动触发时机**：启用或关闭 **`.tpbak` 时间机器备份 / 快照备份**。开启后，可选择是否在**升级前**、**卸载前**自动创建快照，以及是否**包含数据库文件**。
+- **② 存储目录与保留数量上限**：设置默认备份目录模板（例如 `${scope_program_data}\${app_id}\backups`），并选择保留的快照数量（`3` / `5` / `10` / `All`）。
+- **③ 终端用户界面权限**：决定是否允许最终用户在安装程序界面中自行更改备份目录或保留数量。
+- **④ 实时 `Installed → Backup` 预览**：直观确认用户如何保存命名还原点、锁定重要快照、对比差异、执行还原，以及离线导出或导入 `.tpbak` 文件。
 
 ---
 
-## 3. 布局与顶部工具栏
+### C. 带签名的增量自动更新（`Auto-Update` 标签页）
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_update_manual.png" width="880" alt="TinPack Studio 自动更新标注指南" />
+</p>
+
+- **① 更新源 URL 与发布通道**：启用 **Update** 标签页，输入静态发布源地址（支持 `HTTPS`、`\\UNC`、`file://` 或本地文件夹），并选择发布通道（如 `stable`）。
+- **② Ed25519 签名密钥与旁路更新器打包**：粘贴 Base64 公钥——或直接点击 **`Generate Ed25519 Keypair`** 在指定目录生成 `release.key` / `release.pub` 并自动填入公钥。保持勾选 **Bundle updater sidecar** 以一并打包 `tinpack-updater.exe`。
+- **③ 已安装状态子界面切换器**：在 **`Manage`**、**`Options`**、**`Backup`**、**`Update`** 和 **`Diff`** 之间切换，全面检查老用户看到的每一个画面。
+- **④ 实时 `Installed → Update` 预览**：核对更新卡片、**`View Changes`** 变更说明按钮、更新前自动备份开关以及离线本地安装包检查入口。
+
+---
+
+### D. 打包配置与一键构建（`Build & TOML` 标签页）
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_build_manual.png" width="880" alt="TinPack Studio 构建与 TOML 标注指南" />
+</p>
+
+- **① 打包设置**：浏览选择 **`Stub EXE`**（`tinpack-stub.exe`）、可选的 **`Updater EXE`**（`tinpack-updater.exe`）以及输出 **`Setup.exe`** 的路径；调整 **Zstd 压缩级别**，也可按需填写外部 Authenticode 签名命令。
+- **② 实时 `tinpack.toml` 预览与复制**：查看即将写入安装包的完整清单，点击 **`Copy`** 即可复制分享或提交到 Git 仓库。
+- **③ 构建日志**：实时显示后台打包步骤、SHA-256 校验结果以及完成或错误提示。
+- **④ 悬浮球（`Orb`）预览**：切换至 **`Orb`** 模式，确认用户在安装或更新期间看到的 **`156×64`** 折叠态进度胶囊。
+- **⑤ 一键构建 `Build Setup.exe`**：点击即可自动完成校验、打包与完整性校验，生成单个自解压 `Setup.exe`。
+
+---
+
+## 2. 布局与顶部工具栏
 
 - **顶部工具栏**：`New`、`Open`、`Save`、`Save As`、实时展示校验错误的 **`Valid` / `Invalid` 悬停胶囊**、实时 **`KO / EN`** 语言切换器、**`Dark / Light`** 外框主题开关，以及主操作按钮 **`Build Setup.exe`**。
 - **左侧导航栏（`172px`）**：在 6 个编辑标签页之间切换。
 - **中间编辑区**：可滚动的表单面板，采用对齐的双列控件与原生 Windows 资源管理器浏览对话框（`rfd`）。
-- **右侧实时预览窗格（`448px`）**：在安全的 `embedded_preview` 模式下内嵌真实的 `tinpack-ui` Design B 渲染器（在 Studio 内禁用窗口拖动/关闭/启动动作）。
+- **右侧实时预览窗格（`448px`）**：在安全的 `embedded_preview` 模式下内嵌真实的 `tinpack-ui` 悬浮界面 渲染器（在 Studio 内禁用窗口拖动/关闭/启动动作）。
 
 ---
 
-## 4. 六个编辑标签页
+## 3. 六个编辑标签页
 
 | # | 标签页 | 核心设置 |
 |---|---|---|
@@ -49,9 +89,9 @@
 
 ---
 
-## 5. 实时内嵌 Design B 预览
+## 4. 实时内嵌 悬浮界面预览
 
-右侧预览窗格运行真实的 `crates/ui` 渲染器，并通过隔离作用域的 `egui::Visuals` 进行渲染，因此即使 Studio 外框设为浅色，深色 Design B 预览也能清晰呈现（反之亦然）。
+右侧预览窗格运行真实的 `crates/ui` 渲染器，并通过隔离作用域的 `egui::Visuals` 进行渲染，因此即使 Studio 外框设为浅色，深色 悬浮界面预览也能清晰呈现（反之亦然）。
 
 ### 预览模式
 - **Fresh（全新安装）**：模拟干净机器上的安装界面（`Install`、`Options`）。
@@ -62,7 +102,7 @@
 
 ---
 
-## 6. 一键构建 `Setup.exe`
+## 5. 一键构建 `Setup.exe`
 
 点击 **`Build Setup.exe`** 会通过 `mpsc` 通道在后台线程执行打包，确保界面始终保持流畅响应：
 1. 校验清单并收集组件文件及附加文件（`config_updates`、`db_migrations`、品牌/EULA）。
@@ -74,7 +114,7 @@
 
 ---
 
-## 7. CLI 参数
+## 6. CLI 参数
 
 ```powershell
 tinpack-studio.exe `

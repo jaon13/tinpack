@@ -43,8 +43,8 @@ TinPack은 패키징 도구(`tinpack.exe`)와 설치/유지보수 런타임(`tin
 | `--no-auto-backup` | 업그레이드 전 / 제거 전 자동 스냅샷 건너뛰기 |
 | `--log <PATH>` | 사용자 지정 JSONL 로그 파일 경로 |
 | `--json-progress` | 구조화된 NDJSON 진행률/결과 이벤트를 stdout으로 출력 |
-| `--ui-demo` | Design B UI 미리보기 실행(신규 설치, 디스크 쓰기 없음) |
-| `--ui-demo-installed` | Design B UI 미리보기 실행(이미 설치된 상태) |
+| `--ui-demo` | 플로팅 UI 미리보기 실행(신규 설치, 디스크 쓰기 없음) |
+| `--ui-demo-installed` | 플로팅 UI 미리보기 실행(이미 설치된 상태) |
 | `--theme <dark\|light\|system>` | 데모 모드에서 UI 테마 재정의 |
 | `--lang <ko\|en>` | 데모 모드에서 UI 로케일 재정의 |
 | `--force-warp` | UI에 Microsoft WARP 소프트웨어 렌더러 강제 사용 |

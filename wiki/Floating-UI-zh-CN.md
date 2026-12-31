@@ -1,8 +1,8 @@
-<p align="right">🌐 <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI">English</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-es">Español</a> · <strong>简体中文</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ja">日本語</a></p>
+<p align="right">🌐 <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI">English</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-es">Español</a> · <strong>简体中文</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-ja">日本語</a></p>
 
-# Design B 悬浮界面（`crates/ui`）
+# 悬浮界面（`crates/ui`）
 
-TinPack 提供了基于 **Design B：Aura Orb & Spatial Sheet** 布局的纯 Rust **`egui`/`eframe` 0.31** 桌面界面（`tinpack-ui`）。它直接从单个 `Setup.exe` 二进制文件启动，**零外部运行时依赖**（无 WebView2、无 Electron、无 VC++ Redistributable）。
+TinPack 提供了基于 **悬浮界面：Aura Orb & Spatial Sheet** 布局的纯 Rust **`egui`/`eframe` 0.31** 桌面界面（`tinpack-ui`）。它直接从单个 `Setup.exe` 二进制文件启动，**零外部运行时依赖**（无 WebView2、无 Electron、无 VC++ Redistributable）。
 
 ---
 

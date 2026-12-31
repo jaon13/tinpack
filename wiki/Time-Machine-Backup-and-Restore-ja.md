@@ -54,6 +54,6 @@ Setup.exe /S --no-auto-backup --dir "C:\Apps\MyProduct"
 ```
 
 ### エアギャップ環境向けエクスポート / インポート
-Design B UI の **Backup** タブでは:
+フローティング UI の **Backup** タブでは:
 - **Export**: `.tpbak` アーカイブとメタデータをリムーバブルメディアやネットワーク共有へコピーします。
 - **Import**: ネイティブ Windows エクスプローラーで任意の `.tpbak` ファイルを開き、直ちに **Restore Diff Preview** を計算して、復元前にファイル / 設定 / DB の差分を確認できます。

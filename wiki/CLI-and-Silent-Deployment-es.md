@@ -43,8 +43,8 @@ TinPack separa la creación de paquetes (`tinpack.exe`) del tiempo de ejecución
 | `--no-auto-backup` | Omitir la instantánea automática previa a actualización / desinstalación |
 | `--log <PATH>` | Ruta personalizada del archivo de registro JSONL |
 | `--json-progress` | Emitir eventos estructurados NDJSON de progreso/resultado en stdout |
-| `--ui-demo` | Iniciar vista previa de UI Design B (instalación limpia, sin escrituras en disco) |
-| `--ui-demo-installed` | Iniciar vista previa de UI Design B (estado ya instalado) |
+| `--ui-demo` | Iniciar vista previa de interfaz flotante (instalación limpia, sin escrituras en disco) |
+| `--ui-demo-installed` | Iniciar vista previa de interfaz flotante (estado ya instalado) |
 | `--theme <dark\|light\|system>` | Anular el tema de la UI en modo demo |
 | `--lang <ko\|en>` | Anular el idioma de la UI en modo demo |
 | `--force-warp` | Forzar el renderizador por software Microsoft WARP para la UI |

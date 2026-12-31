@@ -54,6 +54,6 @@ Setup.exe /S --no-auto-backup --dir "C:\Apps\MyProduct"
 ```
 
 ### Exportación / importación aislada (*air-gap*)
-En la pestaña **Backup** de la interfaz Design B:
+En la pestaña **Backup** de la interfaz flotante:
 - **Exportar** copia un archivo `.tpbak` + sus metadatos a un medio extraíble o carpeta de red compartida.
 - **Importar** abre cualquier archivo `.tpbak` mediante el Explorador nativo de Windows, calcula inmediatamente una **vista previa de diferencias de restauración** y permite inspeccionar las diferencias de archivos/configuración/DB antes de restaurar.

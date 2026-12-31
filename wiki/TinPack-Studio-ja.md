@@ -2,41 +2,81 @@
 
 # TinPack Studio
 
-**TinPack Studio**（`tinpack-studio.exe`、`crates/studio`）は、`tinpack.toml` の作成、埋め込み **Design B (Aura Orb & Spatial Sheet)** ステージ上でのライブプレビュー、Ed25519 リリース署名鍵ペアの生成、そしてワンクリックでの単一自己解凍型 `Setup.exe` ビルドを行うピュア Rust 製ビジュアル GUI ビルダーです。
+**TinPack Studio**（`tinpack-studio.exe`、`crates/studio`）は、`tinpack.toml` の作成、埋め込み **フローティング UI (Aura Orb & Spatial Sheet)** ステージ上でのライブプレビュー、Ed25519 リリース署名鍵ペアの生成、そしてワンクリックでの単一自己解凍型 `Setup.exe` ビルドを行うピュア Rust 製ビジュアル GUI ビルダーです。
 
 Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×760` デスクトップウィンドウ（最小 `1040×660`）として動作し、ハードウェア `wgpu` レンダリングと自動 **Microsoft WARP** ソフトウェアフォールバックに対応します。
 
 ---
 
-## 1. ビジュアルプレビュー
+## 1. ビジュアルマニュアル（画面ガイド）
 
-| App & Branding (Dark) | Auto-Update (Light) |
-| :---: | :---: |
-| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_branding.png" width="460" alt="TinPack Studio Branding Dark" /><br /><sub>Design B のライブプレビューを見ながら、アプリ名・バージョン・アクセントカラー・テーマを編集できます。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/light/studio_update.png" width="460" alt="TinPack Studio Update Light" /><br /><sub>更新フィードやチャネルを設定し、ワンクリックで Ed25519 署名鍵を生成できます。</sub> |
-| **Backup (`.tpbak`) (Dark)** | **Build & TOML (Dark)** |
-| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_backup.png" width="460" alt="TinPack Studio Backup Dark" /><br /><sub>タイムマシンバックアップ / スナップショットバックアップ (.tpbak) の自動作成や保持上限を設定できます。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_build.png" width="460" alt="TinPack Studio Build Dark" /><br /><sub>生成された `tinpack.toml` を確認し、リアルタイムログを見ながら `Setup.exe` をビルドできます。</sub> |
+オレンジ色の番号に沿って設定するだけで、数分で最初の `Setup.exe` を作成できます。
+
+### A. アプリとブランディング（`App & Branding` タブ）
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_branding_manual.png" width="880" alt="TinPack Studio App & Branding annotated manual" />
+</p>
+
+- **① ファイルツールバー（`New / Open / Save / Save As`）**: マニフェストを新規作成したり、既存の `tinpack.toml` を開いたり、変更を保存したりできます。
+- **② 6 つの編集タブサイドバー**: `App & Branding` → `Files & Components` → `Config & DB` → `Backup (.tpbak)` → `Auto-Update` → `Build & TOML` の順に上から下へ進めます。
+- **③ アプリケーション識別情報**: 一意の **App ID**（`com.example.myapp` のような逆ドメイン形式）、**Name**、**Version**（SemVer）、**Publisher**、**Launch EXE** を入力します。
+- **④ 外観と動作**: アクセントカラーのスウォッチ（または 16 進コード）、既定の **Theme**（`system` / `dark` / `light`）、**Default Locale**（`ko` / `en`）、**UI Mode**（`Floating Pod` / `Classic`）、および **Always on top** や **Auto-collapse on run** などのトグルを設定します。
+- **⑤ ライブ フローティング UI プレビュー**: ビルドしなくても、編集内容がリアルタイムで反映されます。上部の切替で **`Fresh`**、**`Installed`**、**`Orb`** モードを確認できます。
+- **⑥ ステータス・言語・テーマ・ビルド**: 緑色の **`• Valid`** バッジを確認（ホバーで検証エラーの詳細を表示）し、**`KO / EN`** や **`Dark / Light`** の Studio 外観を切り替えたり、そのまま **`Build Setup.exe`** へ進んだりできます。
 
 ---
 
-## 2. 4 つの簡単なステップで最初の `Setup.exe` を作成
+### B. タイムマシンバックアップ / スナップショットバックアップ (.tpbak)（`Backup (.tpbak)` タブ）
 
-1. **アプリ情報と見た目を入力（`App & Branding`）**: 製品名、App ID、バージョン、発行元、アクセントカラー、テーマを入力すると、右側の Design B ライブプレビューにすぐ反映されます。
-2. **ファイルと追加機能を選ぶ**: **`Files & Components`** で配布するフォルダーを指定します。必要に応じて、安全な設定マージや SQLite マイグレーション（**`Config & DB`**）、タイムマシンバックアップ / スナップショットバックアップ (.tpbak)（**`Backup`**）、ワンクリック **`Generate Ed25519 Keypair`** 付きの署名済み自動更新（**`Auto-Update`**）を有効にします。
-3. **実際の画面をプレビューで確認する**: 右側のプレビューを **`Fresh`**、**`Installed`**、**`Orb`** で切り替え、ユーザーに見える画面をそのまま確かめます。オフにした機能は自動的に隠れます。
-4. **ワンクリックでビルドする（`Build & TOML`）**: 上部バーの緑色の **`Valid`** バッジを確認し、生成された `tinpack.toml` の確認・コピーと出力先 `Setup.exe` パスの指定を済ませて **`Build Setup.exe`** をクリックします。
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_backup_manual.png" width="880" alt="TinPack Studio Backup annotated manual" />
+</p>
+
+- **① バックアップの有効化と自動トリガー**: **`.tpbak` バックアップ**のオン / オフを切り替えます。有効にすると、**アップグレード前**や**アンインストール前**の自動スナップショット保存、および**データベースファイルを含めるか**を選択できます。
+- **② 保存フォルダーと保持上限**: 既定のバックアップ保存フォルダーテンプレート（例: `${scope_program_data}\${app_id}\backups`）と、保持するスナップショット数（`3` / `5` / `10` / `All`）を指定します。
+- **③ エンドユーザー UI 権限**: インストーラー画面上でエンドユーザーが保存フォルダーや保持数を変更できるようにするか決めます。
+- **④ ライブ `Installed → Backup` プレビュー**: ユーザーが名前付き復元ポイントの保存、重要スナップショットのロック、差分比較、復元、`.tpbak` ファイルのオフラインエクスポート / インポートをどのように操作するか確認できます。
 
 ---
 
-## 3. レイアウトとトップバー
+### C. 署名付き差分自動更新（`Auto-Update` タブ）
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_update_manual.png" width="880" alt="TinPack Studio Auto-Update annotated manual" />
+</p>
+
+- **① フィード URL とチャネル**: **Update** タブを有効にし、静的リリースフィード URL（`HTTPS`、`\\UNC`、`file://`、またはローカルフォルダー）を入力して、`stable` などのリリースチャネルを選択します。
+- **② Ed25519 署名鍵とサイドカー同梱**: Base64 公開鍵を貼り付けるか、**`Generate Ed25519 Keypair`** をクリックして選択フォルダーに `release.key` / `release.pub` を生成し公開鍵を自動入力します。`tinpack-updater.exe` を同梱するには **Bundle updater sidecar** をチェックしたままにします。
+- **③ インストール済みサブ画面切替**: **`Manage`**、**`Options`**、**`Backup`**、**`Update`**、**`Diff`** を切り替え、既存ユーザーに表示される全画面を確認できます。
+- **④ ライブ `Installed → Update` プレビュー**: 更新カード、**`View Changes`** ボタン、更新前の自動バックアップスイッチ、オフラインローカルインストーラー確認リンクを確かめます。
+
+---
+
+### D. パッケージ化とワンクリックビルド（`Build & TOML` タブ）
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_build_manual.png" width="880" alt="TinPack Studio Build & TOML annotated manual" />
+</p>
+
+- **① パッケージ設定**: **`Stub EXE`**（`tinpack-stub.exe`）、任意の **`Updater EXE`**（`tinpack-updater.exe`）、出力先 **`Setup.exe`** のパスを指定します。**Zstd 圧縮レベル**の調整や、任意の外部 Authenticode 署名コマンドの追加も行えます。
+- **② ライブ `tinpack.toml` プレビューとコピー**: パックされる実際のマニフェストを確認し、**`Copy`** をクリックして共有や Git コミットに利用できます。
+- **③ ビルドログ**: バックグラウンドのビルド工程、SHA-256 検証、完了 / エラーメッセージをリアルタイムに表示します。
+- **④ フローティング `Orb` プレビュー**: **`Orb`** に切り替えて、インストールや更新中に表示される折りたたみ時の **`156×64`** 進捗ピルを確認します。
+- **⑤ ワンクリック `Build Setup.exe`**: クリックすると検証・パック・確認を実行し、単一の自己解凍型 `Setup.exe` を生成します。
+
+---
+
+## 2. レイアウトとトップバー
 
 - **トップツールバー**: `New`、`Open`、`Save`、`Save As`、検証エラーを表示するライブ **`Valid` / `Invalid` ホバーピル**、ライブ **`KO / EN`** 切替スイッチ、**`Dark / Light`** クローム切替、およびプライマリの **`Build Setup.exe`** CTA を配置。
 - **左サイドバー (`172px`)**: 6 つの編集タブを切り替え。
 - **中央エディター**: 整列された 2 カラムコントロールとネイティブ Windows エクスプローラー参照ダイアログ（`rfd`）を備えたスクロール可能フォームパネル。
-- **右ライブプレビューペイン (`448px`)**: 実際の `tinpack-ui` Design B レンダラーを安全な `embedded_preview` モードで埋め込み（Studio 内ではウィンドウドラッグ / 終了 / 起動アクションは無効化されます）。
+- **右ライブプレビューペイン (`448px`)**: 実際の `tinpack-ui` フローティング UI レンダラーを安全な `embedded_preview` モードで埋め込み（Studio 内ではウィンドウドラッグ / 終了 / 起動アクションは無効化されます）。
 
 ---
 
-## 4. 6 つの編集タブ
+## 3. 6 つの編集タブ
 
 | # | タブ | 主な設定項目 |
 |---|---|---|
@@ -49,9 +89,9 @@ Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×76
 
 ---
 
-## 5. ライブ埋め込み Design B プレビュー
+## 4. ライブ埋め込み フローティング UI プレビュー
 
-右側のプレビューペインは実際の `crates/ui` レンダラーを分離されたスコープ付き `egui::Visuals` で実行するため、Studio 外枠が Light でも Dark の Design B プレビューを鮮明に描画できます（逆も同様）。
+右側のプレビューペインは実際の `crates/ui` レンダラーを分離されたスコープ付き `egui::Visuals` で実行するため、Studio 外枠が Light でも Dark の フローティング UI プレビューを鮮明に描画できます（逆も同様）。
 
 ### プレビューモード
 - **Fresh**: クリーンな環境への新規インストールをシミュレート（`Install`、`Options`）。
@@ -62,7 +102,7 @@ Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×76
 
 ---
 
-## 6. ワンクリック `Setup.exe` ビルド
+## 5. ワンクリック `Setup.exe` ビルド
 
 **`Build Setup.exe`** をクリックすると `mpsc` チャンネル接続のバックグラウンドスレッドで処理が走り、UI の応答性を保ちます。
 1. マニフェストを検証し、コンポーネントファイルおよび補助ファイル（`config_updates`、`db_migrations`、ブランディング / EULA）を収集します。
@@ -74,7 +114,7 @@ Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×76
 
 ---
 
-## 7. CLI フラグ
+## 6. CLI フラグ
 
 ```powershell
 tinpack-studio.exe `

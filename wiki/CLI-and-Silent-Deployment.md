@@ -43,8 +43,8 @@ TinPack separates authoring (`tinpack.exe`) from installation/maintenance runtim
 | `--no-auto-backup` | Skip automatic pre-upgrade / pre-uninstall snapshot |
 | `--log <PATH>` | Custom JSONL log file path |
 | `--json-progress` | Emit structured NDJSON progress/result events to stdout |
-| `--ui-demo` | Launch Design B UI preview (fresh install, no disk writes) |
-| `--ui-demo-installed` | Launch Design B UI preview (already-installed state) |
+| `--ui-demo` | Launch Floating UI preview (fresh install, no disk writes) |
+| `--ui-demo-installed` | Launch Floating UI preview (already-installed state) |
 | `--theme <dark\|light\|system>` | Override UI theme in demo mode |
 | `--lang <ko\|en>` | Override UI locale in demo mode |
 | `--force-warp` | Force Microsoft WARP software renderer for the UI |

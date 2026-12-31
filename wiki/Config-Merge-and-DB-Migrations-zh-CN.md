@@ -39,7 +39,7 @@
 
 ## 3. 统一的 3 标签页执行前差异预览（`diff.rs`）
 
-无头 CLI（`--diff` / `--json-progress`）与 Design B 图形界面（*查看变更*弹窗）共享同一套 `ChangePreview` 引擎：
+无头 CLI（`--diff` / `--json-progress`）与 悬浮界面 图形界面（*查看变更*弹窗）共享同一套 `ChangePreview` 引擎：
 
 | 标签页 | 内容 |
 |---|---|

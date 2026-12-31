@@ -19,7 +19,7 @@ cargo test --workspace
 
 ビルドすると以下が生成されます:
 - `target\debug\tinpack.exe` — CLI パッカー、バリデーター、スキーマ生成器、インスペクター
-- `target\debug\tinpack-stub.exe` — 自己解凍型インストーラーおよびスタンドアロン保守ランタイム（Design B UI 埋め込み）
+- `target\debug\tinpack-stub.exe` — 自己解凍型インストーラーおよびスタンドアロン保守ランタイム（フローティング UI 埋め込み）
 
 ---
 

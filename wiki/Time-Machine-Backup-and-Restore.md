@@ -54,6 +54,6 @@ Setup.exe /S --no-auto-backup --dir "C:\Apps\MyProduct"
 ```
 
 ### Air-Gap Export / Import
-In the **Backup** tab of the Design B UI:
+In the **Backup** tab of the Floating UI:
 - **Export** copies a `.tpbak` archive + metadata to removable media or a network share.
 - **Import** opens any `.tpbak` file via native Windows Explorer, computes a **Restore Diff Preview** immediately, and lets users inspect file/config/DB differences before restoring.

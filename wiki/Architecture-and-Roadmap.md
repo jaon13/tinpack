@@ -12,11 +12,11 @@ TinPack is structured as a modular Rust workspace (`edition = "2024"`, `resolver
 |---|---|---|
 | `tinpack-core` | `crates/core` | Container PE overlay (`TNPK`), manifest parsing/schema, `InstallReceipt`, `tar+zstd` archive, `ActionJournal` rollback, 5-format config deep-merge, SQLite/external DB migrations, `.tpbak` backup engine, `ChangePreview` diff, Win32 integration, JSONL logger |
 | `tinpack` | `crates/packer` | `tinpack.exe` CLI (`init`, `validate`, `schema`, `build` with `--updater`, `keygen`, `release`, `inspect`, `--sign-cmd`) |
-| `tinpack-ui` | `crates/ui` | Pure-Rust `egui`/`eframe` 0.31 Design B Floating UI (Aura Orb & Spatial Sheet, modals, native `rfd` Explorer dialogs, `i18n`, `theme`, `capture`, embedded preview support) |
+| `tinpack-ui` | `crates/ui` | Pure-Rust `egui`/`eframe` 0.31 Floating UI (Aura Orb & Spatial Sheet, modals, native `rfd` Explorer dialogs, `i18n`, `theme`, `capture`, embedded preview support) |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` self-extracting installer & standalone maintenance runtime (GUI + silent CLI) |
 | `tinpack-update` | `crates/update` | Ed25519 signing/verification, `releases.json` + `.sig` static feed transport (`https`, `\\UNC`, `file://`, local), `bsdiff+zstd` delta engine with auto full fallback, update coordinator (`check`, `diff`, `stage`, `apply`, `rollback_last`) |
 | `tinpack-updater` | `crates/updater` | `tinpack-updater.exe` language-agnostic CLI/JSON sidecar updater and `.tpbak` backup management utility |
-| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` visual GUI builder for authoring `tinpack.toml`, live embedded Design B preview, Ed25519 keygen, and 1-click `Setup.exe` packing |
+| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` visual GUI builder for authoring `tinpack.toml`, live embedded Floating UI preview, Ed25519 keygen, and 1-click `Setup.exe` packing |
 
 ---
 
@@ -78,6 +78,6 @@ All 5 milestones (**M1–M5**) are **Done** across the **7-crate workspace** (**
 
 - **M1 (Done)**: Workspace foundation, `tinpack.toml`, `TNPK` single-EXE overlay, `ActionJournal`, silent CLI lifecycle (`e2e_m1`).
 - **M2 (Done)**: 5-format config deep-merge, SQLite WAL-safe migrations, `.tpbak` backup/restore, `ChangePreview` diff, Win32 services/registry/shortcuts/hooks/Restart Manager (`e2e_m2`).
-- **M3 (Done)**: Design B pure-Rust `egui`/`eframe` UI (`Aura Orb` + `420×468` `Spatial Sheet`), adaptive dock, native Explorer picker, Dark/Light/System themes, KO/EN toggle, WARP fallback, automated PNG capture.
+- **M3 (Done)**: Floating UI pure-Rust `egui`/`eframe` UI (`Aura Orb` + `420×468` `Spatial Sheet`), adaptive dock, native Explorer picker, Dark/Light/System themes, KO/EN toggle, WARP fallback, automated PNG capture.
 - **M4 (Done)**: `crates/update` (`bsdiff+zstd` delta patches + auto full fallback + Ed25519 signed static feeds) + `crates/updater` (`tinpack-updater.exe`) + `tinpack keygen/release` (`e2e_m4`).
-- **M5 (Done)**: `crates/studio` (`TinPack Studio` visual GUI builder with 6 editor tabs, live embedded Design B preview, Ed25519 keygen, and 1-click `Setup.exe` packing).
+- **M5 (Done)**: `crates/studio` (`TinPack Studio` visual GUI builder with 6 editor tabs, live embedded Floating UI preview, Ed25519 keygen, and 1-click `Setup.exe` packing).

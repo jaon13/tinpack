@@ -19,7 +19,7 @@ cargo test --workspace
 
 The build produces:
 - `target\debug\tinpack.exe` — CLI packer, validator, schema generator, and inspector
-- `target\debug\tinpack-stub.exe` — Self-extracting installer and standalone maintenance runtime (with embedded Design B UI)
+- `target\debug\tinpack-stub.exe` — Self-extracting installer and standalone maintenance runtime (with embedded Floating UI)
 
 ---
 

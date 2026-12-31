@@ -54,7 +54,7 @@ Setup.exe /S --no-auto-backup --dir "C:\Apps\MyProduct"
 ```
 
 ### 오프라인 내보내기 / 가져오기
-Design B UI의 **백업** 탭에서:
+플로팅 UI의 **백업** 탭에서:
 - **내보내기(Export)**는 `.tpbak` 아카이브와 메타데이터를 이동식 매체 또는 네트워크 공유 폴더로 복사합니다.
 - **가져오기(Import)**는 기본 Windows 탐색기로 임의의 `.tpbak` 파일을 열어 즉시 **복원 Diff 미리보기**를 계산하며, 복원 전에 파일/설정/DB 차이를 확인할 수 있습니다.
 

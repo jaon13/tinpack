@@ -1,8 +1,8 @@
-<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ja">日本語</a></p>
+<p align="right">🌐 <strong>English</strong> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-zh-CN">简体中文</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-ja">日本語</a></p>
 
-# Design B Floating UI (`crates/ui`)
+# Floating UI (`crates/ui`)
 
-TinPack ships a pure-Rust **`egui`/`eframe` 0.31** desktop interface (`tinpack-ui`) using the **Design B: Aura Orb & Spatial Sheet** layout. It launches straight from the single `Setup.exe` binary with **zero external runtime dependencies** (no WebView2, no Electron, no VC++ Redistributable).
+TinPack ships a pure-Rust **`egui`/`eframe` 0.31** desktop interface (`tinpack-ui`) using the **Floating UI (Aura Orb & Spatial Sheet)** layout. It launches straight from the single `Setup.exe` binary with **zero external runtime dependencies** (no WebView2, no Electron, no VC++ Redistributable).
 
 ---
 

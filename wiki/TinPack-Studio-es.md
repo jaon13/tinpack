@@ -2,41 +2,81 @@
 
 # TinPack Studio
 
-**TinPack Studio** (`tinpack-studio.exe`, `crates/studio`) es el constructor visual GUI en Rust puro para redactar `tinpack.toml`, previsualizar su instalador en vivo dentro de un escenario **Design B (Aura Orb & Spatial Sheet)** integrado, generar claves de firma de versiones Ed25519 y compilar un único `Setup.exe` autoextraíble en un solo clic.
+**TinPack Studio** (`tinpack-studio.exe`, `crates/studio`) es el constructor visual GUI en Rust puro para redactar `tinpack.toml`, previsualizar su instalador en vivo dentro de un escenario **Floating UI (Aura Orb & Spatial Sheet)** integrado, generar claves de firma de versiones Ed25519 y compilar un único `Setup.exe` autoextraíble en un solo clic.
 
 Se ejecuta como una ventana de escritorio redimensionable de `1220×760` (mínimo `1040×660`) con el icono de aplicación Sealed Tin Pack, renderizado `wgpu` por hardware y respaldo automático por software **Microsoft WARP**.
 
 ---
 
-## 1. Vista previa visual
+## 1. Guía visual paso a paso
 
-| App y marca (Oscuro) | Actualización automática (Claro) |
-| :---: | :---: |
-| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_branding.png" width="460" alt="TinPack Studio Branding Dark" /><br /><sub>Edita el nombre de la aplicación, la versión, los colores de acento y el tema con vista previa Design B en vivo.</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/light/studio_update.png" width="460" alt="TinPack Studio Update Light" /><br /><sub>Configura la fuente de actualizaciones, el canal y genera claves de firma Ed25519 en un solo clic.</sub> |
-| **Copia de seguridad Time-Machine / instantánea (`.tpbak`) (Oscuro)** | **Compilación y TOML (Oscuro)** |
-| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_backup.png" width="460" alt="TinPack Studio Backup Dark" /><br /><sub>Activa instantáneas `.tpbak`, copias automáticas previas y límites de retención.</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_build.png" width="460" alt="TinPack Studio Build Dark" /><br /><sub>Revisa el `tinpack.toml` generado y compila `Setup.exe` con registros de progreso en vivo.</sub> |
+Sigue los indicadores numerados en naranja para crear tu primer `Setup.exe` en pocos minutos.
+
+### A. App y marca (pestaña `App & Branding`)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_branding_manual.png" width="880" alt="Manual anotado de App y marca de TinPack Studio" />
+</p>
+
+- **① Barra de archivos (`New / Open / Save / Save As`)**: Crea un manifiesto nuevo, abre un `tinpack.toml` existente o guarda tus cambios.
+- **② Barra lateral de 6 pestañas**: Avanza de arriba abajo por `App & Branding` → `Files & Components` → `Config & DB` → `Backup (.tpbak)` → `Auto-Update` → `Build & TOML`.
+- **③ Identidad de la aplicación**: Completa tu **App ID** único (formato de dominio inverso como `com.example.myapp`), **Name**, **Version** (SemVer), **Publisher** y **Launch EXE**.
+- **④ Apariencia y comportamiento**: Elige una muestra de color de acento (o código hexadecimal), el **Theme** por defecto (`system` / `dark` / `light`), **Default Locale** (`ko` / `en`), **UI Mode** (`Floating Pod` / `Classic`) y opciones como **Always on top** y **Auto-collapse on run**.
+- **⑤ Vista previa en vivo de interfaz flotante**: Observa cada cambio en tiempo real sin compilar. Cambia entre los modos **`Fresh`**, **`Installed`** y **`Orb`** en la parte superior.
+- **⑥ Estado, idioma, tema y compilación**: Comprueba la píldora verde **`• Valid`** (pasa el cursor para ver cualquier error de validación), cambia **`KO / EN`** y **`Dark / Light`** del entorno de Studio, o ve directo a **`Build Setup.exe`**.
 
 ---
 
-## 2. Crea tu primer `Setup.exe` en 4 sencillos pasos
+### B. Copia de seguridad Time-Machine / instantánea (pestaña `Backup (.tpbak)`)
 
-1. **Completa los datos y el aspecto (`App & Branding`)**: Introduce el nombre del producto, el App ID, la versión, el editor, el color de acento y el tema — la vista previa Design B en vivo de la derecha se actualiza al instante.
-2. **Elige archivos y funciones opcionales**: En **`Files & Components`**, selecciona la carpeta con tus archivos. De forma opcional, añade fusiones seguras de configuración o migraciones SQLite (**`Config & DB`**), activa la copia de seguridad Time-Machine / instantánea `.tpbak` (**`Backup`**) o configura actualizaciones firmadas haciendo clic en **`Generate Ed25519 Keypair`** (**`Auto-Update`**).
-3. **Comprueba la interfaz final en vivo**: Cambia la vista previa de la derecha entre **`Fresh`**, **`Installed`** y **`Orb`** para ver exactamente qué recibirán los usuarios. Cualquier función que dejes desactivada se ocultará automáticamente.
-4. **Compila en un solo clic (`Build & TOML`)**: Confirma la píldora verde **`Valid`** en la barra superior, revisa o copia el `tinpack.toml` generado, elige la ruta de salida de `Setup.exe` y haz clic en **`Build Setup.exe`**.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_backup_manual.png" width="880" alt="Manual anotado de copia de seguridad de TinPack Studio" />
+</p>
+
+- **① Activación y disparadores automáticos**: Activa o desactiva la **copia de seguridad `.tpbak`**. Cuando esté activa, elige si guardar instantáneas automáticas **antes de actualizar**, **antes de desinstalar** y si **incluir archivos de base de datos**.
+- **② Carpeta de almacenamiento y límite de retención**: Define la carpeta de copias por defecto (por ejemplo, `${scope_program_data}\${app_id}\backups`) y cuántas instantáneas conservar (`3` / `5` / `10` / `All`).
+- **③ Permisos de la interfaz para el usuario final**: Decide si los usuarios finales pueden cambiar la carpeta de copias o la cantidad de retención dentro de la interfaz del instalador.
+- **④ Vista previa en vivo `Installed → Backup`**: Comprueba exactamente cómo los usuarios guardarán puntos de restauración con nombre, bloquearán instantáneas importantes, compararán diferencias, restaurarán o exportarán/importarán archivos `.tpbak` sin conexión.
 
 ---
 
-## 3. Diseño y barra superior
+### C. Actualización automática delta firmada (pestaña `Auto-Update`)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_update_manual.png" width="880" alt="Manual anotado de actualización automática de TinPack Studio" />
+</p>
+
+- **① URL de la fuente y canal**: Activa la pestaña **Update**, introduce la URL de tu fuente estática de versiones (`HTTPS`, `\\UNC`, `file://` o carpeta local) y selecciona un canal como `stable`.
+- **② Clave de firma Ed25519 y empaquetado del actualizador**: Pega tu clave pública en Base64 — o haz clic en **`Generate Ed25519 Keypair`** para crear `release.key` / `release.pub` en una carpeta y rellenar automáticamente la clave pública. Mantén marcado **Bundle updater sidecar** para incluir `tinpack-updater.exe`.
+- **③ Selector de subpantallas en estado instalado**: Cambia entre **`Manage`**, **`Options`**, **`Backup`**, **`Update`** y **`Diff`** para revisar cada pantalla que verá un usuario existente.
+- **④ Vista previa en vivo `Installed → Update`**: Confirma la tarjeta de actualización, el botón **`View Changes`**, el interruptor de copia automática previa a la actualización y el enlace para comprobar un instalador local sin conexión.
+
+---
+
+### D. Empaquetado y compilación en un clic (pestaña `Build & TOML`)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/annotated/en/studio_build_manual.png" width="880" alt="Manual anotado de compilación y TOML de TinPack Studio" />
+</p>
+
+- **① Ajustes de empaquetado**: Selecciona **`Stub EXE`** (`tinpack-stub.exe`), el **`Updater EXE`** opcional (`tinpack-updater.exe`) y la ruta de salida **`Setup.exe`**. Ajusta el **nivel de compresión Zstd** y, opcionalmente, añade un comando externo de firma Authenticode.
+- **② Vista previa en vivo de `tinpack.toml` y copia**: Revisa el manifiesto exacto que se empaquetará y haz clic en **`Copy`** para compartirlo o guardarlo en Git.
+- **③ Registro de compilación**: Sigue en vivo los pasos de compilación en segundo plano, la verificación SHA-256 y los mensajes de finalización o error.
+- **④ Vista previa flotante `Orb`**: Cambia a **`Orb`** para comprobar la píldora de progreso contraída **`156×64`** que ven los usuarios mientras instalan o actualizan.
+- **⑤ Botón `Build Setup.exe` en un clic**: Haz clic para validar, empaquetar y verificar tu único `Setup.exe` autoextraíble.
+
+---
+
+## 2. Diseño y barra superior
 
 - **Barra de herramientas superior**: `New`, `Open`, `Save`, `Save As`, una píldora activa **`Valid` / `Invalid`** que muestra los errores de validación al pasar el cursor, selector en vivo **`KO / EN`**, interruptor de aspecto **`Dark / Light`** y el botón principal **`Build Setup.exe`**.
 - **Barra lateral izquierda (`172px`)**: alterna entre las 6 pestañas de edición.
 - **Editor central**: paneles de formulario desplazables con controles alineados en 2 columnas y cuadros de diálogo nativos del Explorador de Windows (`rfd`).
-- **Panel derecho de vista previa en vivo (`448px`)**: incrusta el renderizador real `tinpack-ui` Design B en modo seguro `embedded_preview` (las acciones de arrastrar ventana, cerrar o iniciar quedan deshabilitadas dentro de Studio).
+- **Panel derecho de vista previa en vivo (`448px`)**: incrusta el renderizador real `tinpack-ui` Floating UI en modo seguro `embedded_preview` (las acciones de arrastrar ventana, cerrar o iniciar quedan deshabilitadas dentro de Studio).
 
 ---
 
-## 4. Seis pestañas de edición
+## 3. Seis pestañas de edición
 
 | # | Pestaña | Ajustes principales |
 |---|---|---|
@@ -49,9 +89,9 @@ Se ejecuta como una ventana de escritorio redimensionable de `1220×760` (mínim
 
 ---
 
-## 5. Vista previa Design B integrada en vivo
+## 4. Vista previa Floating UI integrada en vivo
 
-El panel derecho de vista previa ejecuta el renderizador real `crates/ui` con `egui::Visuals` aislado por ámbito para que una vista previa Design B Oscura se muestre limpiamente incluso cuando el aspecto exterior de Studio esté en modo Claro (y viceversa).
+El panel derecho de vista previa ejecuta el renderizador real `crates/ui` con `egui::Visuals` aislado por ámbito para que una vista previa de interfaz flotante Oscura se muestre limpiamente incluso cuando el aspecto exterior de Studio esté en modo Claro (y viceversa).
 
 ### Modos de vista previa
 - **Fresh**: simula una instalación en un equipo limpio (`Install`, `Options`).
@@ -62,7 +102,7 @@ Cualquier función no configurada (como `backup` o `update` desactivados) desapa
 
 ---
 
-## 6. Compilación de `Setup.exe` en un clic
+## 5. Compilación de `Setup.exe` en un clic
 
 Al hacer clic en **`Build Setup.exe`** se ejecuta un hilo en segundo plano conectado mediante un canal `mpsc` para mantener la interfaz fluida:
 1. Valida el manifiesto y recopila los archivos de los componentes más los archivos auxiliares (`config_updates`, `db_migrations`, marca/EULA).
@@ -74,7 +114,7 @@ Al hacer clic en **`Build Setup.exe`** se ejecuta un hilo en segundo plano conec
 
 ---
 
-## 7. Opciones CLI
+## 6. Opciones CLI
 
 ```powershell
 tinpack-studio.exe `

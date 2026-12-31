@@ -19,7 +19,7 @@ cargo test --workspace
 
 构建将生成：
 - `target\debug\tinpack.exe` — CLI 打包器、校验器、Schema 生成器与检查工具
-- `target\debug\tinpack-stub.exe` — 自解压安装程序与独立维护运行时（内嵌 Design B 界面）
+- `target\debug\tinpack-stub.exe` — 自解压安装程序与独立维护运行时（内嵌 悬浮界面）
 
 ---
 

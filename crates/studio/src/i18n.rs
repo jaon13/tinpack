@@ -166,7 +166,7 @@ const KO: StudioStrings = StudioStrings {
     tab_update: "자동 업데이트",
     tab_build: "빌드 & TOML",
 
-    preview_title: "실시간 Design B 미리보기",
+    preview_title: "실시간 플로팅 UI 미리보기",
     mode_fresh: "신규",
     mode_installed: "설치됨",
     mode_orb: "오브",
@@ -284,7 +284,7 @@ const EN: StudioStrings = StudioStrings {
     tab_update: "Auto-Update",
     tab_build: "Build & TOML",
 
-    preview_title: "Live Design B Preview",
+    preview_title: "Live Floating UI Preview",
     mode_fresh: "Fresh",
     mode_installed: "Installed",
     mode_orb: "Orb",

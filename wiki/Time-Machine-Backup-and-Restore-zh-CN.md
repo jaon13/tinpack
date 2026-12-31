@@ -54,6 +54,6 @@ Setup.exe /S --no-auto-backup --dir "C:\Apps\MyProduct"
 ```
 
 ### 离线导出 / 导入
-在 Design B 界面的 **Backup（备份）** 标签页中：
+在 悬浮界面的 **Backup（备份）** 标签页中：
 - **Export（导出）**：将 `.tpbak` 归档及元数据复制到移动存储介质或网络共享目录。
 - **Import（导入）**：通过原生 Windows 资源管理器打开任意 `.tpbak` 文件，立即计算**还原差异预览（Restore Diff Preview）**，让用户在还原前检查文件、配置与数据库差异。

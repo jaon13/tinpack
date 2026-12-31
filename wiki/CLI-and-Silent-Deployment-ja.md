@@ -43,8 +43,8 @@ TinPack は、パッケージ作成ツール（`tinpack.exe`）とインスト�
 | `--no-auto-backup` | アップグレード前 / アンインストール前の自動スナップショットをスキップ |
 | `--log <PATH>` | カスタム JSONL ログファイルパス |
 | `--json-progress` | 構造化 NDJSON 進捗 / 結果イベントを stdout に出力 |
-| `--ui-demo` | Design B UI プレビューを起動（新規インストール状態、ディスク書き込みなし） |
-| `--ui-demo-installed` | Design B UI プレビューを起動（インストール済み状態） |
+| `--ui-demo` | フローティング UI プレビューを起動（新規インストール状態、ディスク書き込みなし） |
+| `--ui-demo-installed` | フローティング UI プレビューを起動（インストール済み状態） |
 | `--theme <dark\|light\|system>` | デモモードの UI テーマを上書き |
 | `--lang <ko\|en>` | デモモードの UI ロケールを上書き |
 | `--force-warp` | UI に Microsoft WARP ソフトウェアレンダラーを強制 |

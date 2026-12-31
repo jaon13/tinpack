@@ -39,7 +39,7 @@ PostgreSQL, MySQL 또는 사용자 정의 CLI 마이그레이션 도구의 경�
 
 ## 3. 통합 3탭 사전 Diff (`diff.rs`)
 
-헤드리스 CLI(`--diff` / `--json-progress`)와 Design B GUI(*변경 내용 보기* 모달)는 모두 동일한 `ChangePreview` 엔진을 공유합니다.
+헤드리스 CLI(`--diff` / `--json-progress`)와 플로팅 GUI(*변경 내용 보기* 모달)는 모두 동일한 `ChangePreview` 엔진을 공유합니다.
 
 | 탭 | 내용 |
 |---|---|

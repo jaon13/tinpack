@@ -39,7 +39,7 @@ Para PostgreSQL, MySQL o herramientas de migración CLI personalizadas, TinPack 
 
 ## 3. Vista previa unificada de diferencias de 3 pestañas (`diff.rs`)
 
-Tanto la CLI sin interfaz (`--diff` / `--json-progress`) como la interfaz gráfica Design B (modal *Ver cambios*) comparten exactamente el mismo motor `ChangePreview`:
+Tanto la CLI sin interfaz (`--diff` / `--json-progress`) como la interfaz gráfica Floating UI (modal *Ver cambios*) comparten exactamente el mismo motor `ChangePreview`:
 
 | Pestaña | Contenido |
 |---|---|

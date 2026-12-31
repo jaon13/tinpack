@@ -1,8 +1,8 @@
-<p align="right">🌐 <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI">English</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-zh-CN">简体中文</a> · <strong>日本語</strong></p>
+<p align="right">🌐 <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI">English</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-ko">한국어</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-es">Español</a> · <a href="https://github.com/jaon13/tinpack/wiki/Floating-UI-zh-CN">简体中文</a> · <strong>日本語</strong></p>
 
-# Design B フローティング UI (`crates/ui`)
+# フローティング UI (`crates/ui`)
 
-TinPack は、**Design B: Aura Orb & Spatial Sheet** レイアウトを採用したピュア Rust の **`egui`/`eframe` 0.31** デスクトップインターフェース (`tinpack-ui`) を搭載しています。外部ランタイムへの依存ゼロ（WebView2 ゼロ、Electron ゼロ、VC++ 再頒布可能パッケージ不要）で、単一の `Setup.exe` バイナリから直接起動します。
+TinPack は、**Floating UI（Aura Orb & Spatial Sheet）** レイアウトを採用したピュア Rust の **`egui`/`eframe` 0.31** デスクトップインターフェース (`tinpack-ui`) を搭載しています。外部ランタイムへの依存ゼロ（WebView2 ゼロ、Electron ゼロ、VC++ 再頒布可能パッケージ不要）で、単一の `Setup.exe` バイナリから直接起動します。
 
 ---
 

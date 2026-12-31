@@ -14,7 +14,7 @@ $env:TINPACK_FORCE_WARP = "1"
 
 ### 2. 別のプログラムがファイルをロックしているためインストールに失敗する
 TinPack は Windows **Restart Manager** を使用してロック中のプロセスを特定します。
-- **Design B UI** では、**Lock** 画面にブロック中のアプリケーション一覧と **Close Apps & Continue** アクションが表示されます。
+- **フローティング UI** では、**Lock** 画面にブロック中のアプリケーション一覧と **Close Apps & Continue** アクションが表示されます。
 - **サイレント CLI モード** では `--close-apps` を渡してください。
 
 ### 3. 終了コード `1638`（「より新しいバージョンがインストール済み」）
@@ -30,7 +30,7 @@ TinPack は `existing_receipt.version > package.version` の場合に誤った�
 すべての `.tpbak` アーカイブは、`snapshot.json`、アーカイブ内の全ファイル、および外側のアーカイブ全体の SHA-256 ダイジェストを保存します。転送中にファイルが切り詰められた場合や手動編集された場合、インストール環境を守るため TinPack は復元を拒否します。アーカイブを再エクスポートするか、別のスナップショットを選択してください。
 
 ### 7. インストーラーログはどこに保存されますか？
-既定では、`default_log_path("tinpack-stub")` を通じてユーザーの一時 / アプリデータログフォルダー配下に構造化 JSONL ログが書き込まれます。`--log C:\path\to\install.jsonl` で明示的にパスを上書きするか、Design B UI の実行中 / エラー画面内の **View Logs** をクリックしてください。
+既定では、`default_log_path("tinpack-stub")` を通じてユーザーの一時 / アプリデータログフォルダー配下に構造化 JSONL ログが書き込まれます。`--log C:\path\to\install.jsonl` で明示的にパスを上書きするか、フローティング UI の実行中 / エラー画面内の **View Logs** をクリックしてください。
 
 ### 8. TinPack は WebView2、.NET、VC++ 再頒布可能パッケージを必要としますか？
-いいえ。`tinpack.exe` と `tinpack-stub.exe`（Design B UI を含む）の両方が、バンドル済み SQLite（`rusqlite` の `bundled` フィーチャー）を用いたピュア Rust でコンパイルされています。外部フレームワークは一切不要です。
+いいえ。`tinpack.exe` と `tinpack-stub.exe`（フローティング UI を含む）の両方が、バンドル済み SQLite（`rusqlite` の `bundled` フィーチャー）を用いたピュア Rust でコンパイルされています。外部フレームワークは一切不要です。

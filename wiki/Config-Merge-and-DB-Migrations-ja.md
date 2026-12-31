@@ -39,7 +39,7 @@ PostgreSQL、MySQL、またはカスタム CLI マイグレーションツール
 
 ## 3. 統合 3 タブ実行前差分プレビュー (`diff.rs`)
 
-ヘッドレス CLI（`--diff` / `--json-progress`）と Design B GUI（`View Changes` モーダル）の両方が、まったく同じ `ChangePreview` エンジンを共有しています。
+ヘッドレス CLI（`--diff` / `--json-progress`）と フローティング GUI（`View Changes` モーダル）の両方が、まったく同じ `ChangePreview` エンジンを共有しています。
 
 | タブ | 内容 |
 |---|---|

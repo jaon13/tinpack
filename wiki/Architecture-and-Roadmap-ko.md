@@ -12,11 +12,11 @@ TinPack은 모듈식 Rust 워크스페이스(`edition = "2024"`, `resolver = "3"
 |---|---|---|
 | `tinpack-core` | `crates/core` | 컨테이너 PE 오버레이(`TNPK`), 매니페스트 파싱/스키마, `InstallReceipt`, `tar+zstd` 아카이브, `ActionJournal` 롤백, 5종 설정 딥 머지, SQLite/외부 DB 마이그레이션, `.tpbak` 백업 엔진, `ChangePreview` diff, Win32 연동, JSONL 로거 |
 | `tinpack` | `crates/packer` | `tinpack.exe` CLI(`init`, `validate`, `schema`, `--updater` 지원 `build`, `keygen`, `release`, `inspect`, `--sign-cmd`) |
-| `tinpack-ui` | `crates/ui` | 순수 Rust `egui`/`eframe` 0.31 Design B 플로팅 UI(Aura Orb & Spatial Sheet, 모달, 기본 `rfd` 탐색기 대화 상자, `i18n`, `theme`, `capture`, 내장 미리보기 지원) |
+| `tinpack-ui` | `crates/ui` | 순수 Rust `egui`/`eframe` 0.31 플로팅 UI(Aura Orb & Spatial Sheet, 모달, 기본 `rfd` 탐색기 대화 상자, `i18n`, `theme`, `capture`, 내장 미리보기 지원) |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` 자동 압축 해제 설치 프로그램 및 독립 유지보수 런타임(GUI + 무인 CLI) |
 | `tinpack-update` | `crates/update` | Ed25519 서명/검증, `releases.json` + `.sig` 정적 피드 전송(`https`, `\\UNC`, `file://`, 로컬), 자동 전체 폴백을 지원하는 `bsdiff+zstd` 델타 엔진, 업데이트 코디네이터(`check`, `diff`, `stage`, `apply`, `rollback_last`) |
 | `tinpack-updater` | `crates/updater` | `tinpack-updater.exe` 언어 독립적 CLI/JSON 사이드카 업데이터 및 `.tpbak` 백업 관리 유틸리티 |
-| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` `tinpack.toml` 작성, 실시간 내장 Design B 미리보기, Ed25519 키 생성 및 원클릭 `Setup.exe` 패키징을 위한 시각적 GUI 빌더 |
+| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` `tinpack.toml` 작성, 실시간 내장 플로팅 UI 미리보기, Ed25519 키 생성 및 원클릭 `Setup.exe` 패키징을 위한 시각적 GUI 빌더 |
 
 ---
 
@@ -78,7 +78,7 @@ TinPack은 모듈식 Rust 워크스페이스(`edition = "2024"`, `resolver = "3"
 
 - **M1 (완료)**: 워크스페이스 기반 구조, `tinpack.toml`, `TNPK` 단일 EXE 오버레이, `ActionJournal`, 무인 CLI 수명 주기(`e2e_m1`).
 - **M2 (완료)**: 5종 설정 딥 머지, SQLite WAL 안전 마이그레이션, `.tpbak` 백업/복원, `ChangePreview` diff, Win32 서비스/레지스트리/바로가기/훅/Restart Manager(`e2e_m2`).
-- **M3 (완료)**: Design B 순수 Rust `egui`/`eframe` UI(`Aura Orb` + `420×468` `Spatial Sheet`), 적응형 독, 기본 탐색기 선택기, Dark/Light/System 테마, KO/EN 전환, WARP 폴백, 자동 PNG 캡처.
+- **M3 (완료)**: 순수 Rust 플로팅 `egui`/`eframe` UI(`Aura Orb` + `420×468` `Spatial Sheet`), 적응형 독, 기본 탐색기 선택기, Dark/Light/System 테마, KO/EN 전환, WARP 폴백, 자동 PNG 캡처.
 - **M4 (완료)**: `crates/update`(`bsdiff+zstd` 델타 패치 + 자동 전체 폴백 + Ed25519 서명 정적 피드) + `crates/updater`(`tinpack-updater.exe`) + `tinpack keygen/release`(`e2e_m4`).
-- **M5 (완료)**: `crates/studio`(`TinPack Studio` — 6개 편집 탭, 실시간 내장 Design B 미리보기, Ed25519 키 생성 및 원클릭 `Setup.exe` 패키징을 갖춘 시각적 GUI 빌더).
+- **M5 (완료)**: `crates/studio`(`TinPack Studio` — 6개 편집 탭, 실시간 내장 플로팅 UI 미리보기, Ed25519 키 생성 및 원클릭 `Setup.exe` 패키징을 갖춘 시각적 GUI 빌더).
 

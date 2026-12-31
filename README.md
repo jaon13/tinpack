@@ -1,6 +1,6 @@
 # TinPack
 
-**Native Windows standard installer, time-machine backup (`.tpbak`), and delta auto-updater** — built from scratch in pure Rust (sibling utility to [tinbox](https://github.com/jaon13/tinbox)), featuring a single self-extracting `Setup.exe` PE overlay container, 5-format config deep-merge, WAL-safe SQLite migrations with a 3-tab Pre-Flight Diff, and a floating **Design B (Aura Orb & Spatial Sheet)** `egui`/`eframe` desktop UI with zero external runtime dependencies.
+**Native Windows standard installer, time-machine backup (`.tpbak`), and delta auto-updater** — built from scratch in pure Rust (sibling utility to [tinbox](https://github.com/jaon13/tinbox)), featuring a single self-extracting `Setup.exe` PE overlay container, 5-format config deep-merge, WAL-safe SQLite migrations with a 3-tab Pre-Flight Diff, and a floating **Floating UI (Aura Orb & Spatial Sheet)** `egui`/`eframe` desktop UI with zero external runtime dependencies.
 
 Dual-licensed under **`MIT OR Apache-2.0`** · **Windows 10/11 (x64)** · **Pure Rust (Edition 2024)** · **[Official Site (GitHub Pages)](https://jaon13.github.io/tinpack/)** · **[Wiki](https://github.com/jaon13/tinpack/wiki)**
 
@@ -41,7 +41,7 @@ flowchart LR
     STUB["tinpack-stub.exe"] --> PACK
     PACK --> EXE["Single Setup.exe<br/>PE Overlay + 64B TNPK Footer"]
 
-    EXE --> UI["Design B Floating UI<br/>(crates/ui · egui/eframe)"]
+    EXE --> UI["Floating UI<br/>(crates/ui · egui/eframe)"]
     EXE --> CLI["Silent CLI (/S, --diff, --json-progress)"]
 
     UI --> CORE["tinpack-core (Rust)"]
@@ -59,7 +59,7 @@ flowchart LR
 
 ## Key Features
 
-- **Design B Floating Native UI (`crates/ui`)**:
+- **Floating UI Floating Native UI (`crates/ui`)**:
   - Unified **`420×468`** Spatial Sheet + collapsible **`64×64` / `156×64` Aura Orb** with 3-stage smart morphing.
   - Strict install-state adaptive dock: fresh installs show `[Install | Options]` only; installed apps hide `Install` and show `[Manage | Options | Backup? | Update?]`.
   - Unconfigured features stay invisible (`config_updates`, `db_migrations`, `services`, `backup`, `update`, `EULA`).
@@ -77,7 +77,7 @@ flowchart LR
 3. **Preview Diff & Safe Update** — Re-open `Setup.exe` after install to switch to `[Manage | Options | Backup | Update]`, click **`View Changes`** (`Summary | Config | DB`), then update safely.
 4. **Save & Restore `.tpbak`** — Save named restore points, lock important ones against auto-pruning, and roll back or export/import offline anytime.
 
-Full walkthrough with all screenshots: **[Design B Floating UI Guide (EN)](https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI)** · **[한국어 가이드](https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko)**
+Full walkthrough with all screenshots: **[Floating UI Guide (EN)](https://github.com/jaon13/tinpack/wiki/Floating-UI)** · **[한국어 가이드](https://github.com/jaon13/tinpack/wiki/Floating-UI-ko)**
 
 ### Floating Aura Orb (Auto-Collapses While Installing)
 
@@ -101,7 +101,7 @@ Full walkthrough with all screenshots: **[Design B Floating UI Guide (EN)](https
 
 ## TinPack Studio Preview (`tinpack-studio.exe`)
 
-Visual authoring GUI for `tinpack.toml` with 6 editor tabs, a live embedded Design B preview (`Fresh` / `Installed` / `Orb`), built-in Ed25519 key generation, and 1-click `Setup.exe` packing.
+Visual authoring GUI for `tinpack.toml` with 6 editor tabs, a live embedded Floating UI preview (`Fresh` / `Installed` / `Orb`), built-in Ed25519 key generation, and 1-click `Setup.exe` packing.
 
 **Build Your First `Setup.exe` in 4 Steps:**
 1. **Brand Your App** — Set name, App ID, version, accent color, and theme in `App & Branding`.
@@ -135,7 +135,7 @@ cargo test --workspace
   --updater .\target\debug\tinpack-updater.exe `
   --out .\dist\MyProduct-Setup-1.0.0.exe
 
-# 3. Preview the Design B UI without touching disk
+# 3. Preview the Floating UI without touching disk
 .\target\debug\tinpack-stub.exe --ui-demo
 .\target\debug\tinpack-stub.exe --ui-demo-installed
 
@@ -177,9 +177,9 @@ All 5 milestones (**M1–M5**) are **Done** across a **7-crate workspace** with 
 |---|---|---|
 | **M1** | Done | Workspace foundation, `tinpack.toml`, `TNPK` single-EXE overlay, `ActionJournal`, silent CLI lifecycle |
 | **M2** | Done | 5-format config deep-merge, SQLite WAL-safe migrations, `.tpbak` backup/restore, `ChangePreview` diff, Win32 integration |
-| **M3** | Done | Design B floating `egui`/`eframe` UI (`Aura Orb` & `420×468` `Spatial Sheet`), adaptive dock, native Explorer picker, Dark/Light & KO/EN, WARP fallback |
+| **M3** | Done | Floating `egui`/`eframe` UI (`Aura Orb` & `420×468` `Spatial Sheet`), adaptive dock, native Explorer picker, Dark/Light & KO/EN, WARP fallback |
 | **M4** | Done | `crates/update` (`bsdiff+zstd` + Ed25519 static feeds), `crates/updater` (`tinpack-updater.exe`), `tinpack keygen/release` |
-| **M5** | Done | `crates/studio` (`TinPack Studio` visual GUI builder with live embedded Design B preview & 1-click `Setup.exe` build) |
+| **M5** | Done | `crates/studio` (`TinPack Studio` visual GUI builder with live embedded Floating UI preview & 1-click `Setup.exe` build) |
 
 ## Code signing policy
 
@@ -194,7 +194,7 @@ Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 - **[Official Site (GitHub Pages)](https://jaon13.github.io/tinpack/)** — Interactive bilingual showcase & docs hub (`site/`)
 - **[Wiki](wiki/Home.md)** — Full 5-language (EN · KO · ES · zh-CN · JA) authoring, UI, merge/migration, backup, CLI, delta auto-updater, Studio, architecture, and troubleshooting guides
   - [Delta Auto-Updater](wiki/Delta-Auto-Updater.md) — `tinpack keygen/release`, Ed25519 signed static feeds, `bsdiff+zstd` delta + full fallback, and `tinpack-updater.exe` CLI/JSON contract
-  - [TinPack Studio](wiki/TinPack-Studio.md) — Visual GUI builder, 6 editor tabs, live Design B preview, Ed25519 keygen, and 1-click `Setup.exe` packaging
+  - [TinPack Studio](wiki/TinPack-Studio.md) — Visual GUI builder, 6 editor tabs, live Floating UI preview, Ed25519 keygen, and 1-click `Setup.exe` packaging
 - **[Security Policy](SECURITY.md)** — Private reporting, trust boundaries, and `SHA256SUMS` verification
 - **[Architecture Specification](docs/SPEC.md)** — Detailed design specification
 - **Sibling Remotion Launch Video**: `..\TinPack-video` (EN & KO `1080p60` + Social Preview `1280×640`)

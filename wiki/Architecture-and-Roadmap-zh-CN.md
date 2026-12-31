@@ -12,11 +12,11 @@ TinPack 采用模块化 Rust 工作区结构（`edition = "2024"`、`resolver = 
 |---|---|---|
 | `tinpack-core` | `crates/core` | PE overlay 容器（`TNPK`）、清单解析/Schema、`InstallReceipt`、`tar+zstd` 归档、`ActionJournal` 回滚、5 种格式配置深度合并、SQLite/外部数据库迁移、`.tpbak` 备份引擎、`ChangePreview` 差异预览、Win32 集成、JSONL 日志器 |
 | `tinpack` | `crates/packer` | `tinpack.exe` CLI（`init`、`validate`、`schema`、`build` 支持 `--updater`、`keygen`、`release`、`inspect`、`--sign-cmd`） |
-| `tinpack-ui` | `crates/ui` | 纯 Rust `egui`/`eframe` 0.31 Design B 悬浮界面（Aura Orb & Spatial Sheet、弹窗、原生 `rfd` 资源管理器对话框、`i18n`、`theme`、`capture`、内嵌预览支持） |
+| `tinpack-ui` | `crates/ui` | 纯 Rust `egui`/`eframe` 0.31 悬浮界面（Aura Orb & Spatial Sheet、弹窗、原生 `rfd` 资源管理器对话框、`i18n`、`theme`、`capture`、内嵌预览支持） |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` 自解压安装程序与独立维护运行时（GUI + 静默 CLI） |
 | `tinpack-update` | `crates/update` | Ed25519 签名/验签、`releases.json` + `.sig` 静态更新源传输（`https`、`\\UNC`、`file://`、本地目录）、带自动全量回退的 `bsdiff+zstd` 增量引擎、更新协调器（`check`、`diff`、`stage`、`apply`、`rollback_last`） |
 | `tinpack-updater` | `crates/updater` | `tinpack-updater.exe` 语言无关的 CLI/JSON 旁路更新器与 `.tpbak` 备份管理工具 |
-| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` 可视化 GUI 构建器，支持编写 `tinpack.toml`、实时内嵌 Design B 预览、Ed25519 密钥生成与一键打包 `Setup.exe` |
+| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` 可视化 GUI 构建器，支持编写 `tinpack.toml`、实时内嵌 悬浮界面预览、Ed25519 密钥生成与一键打包 `Setup.exe` |
 
 ---
 
@@ -78,6 +78,6 @@ TinPack 采用模块化 Rust 工作区结构（`edition = "2024"`、`resolver = 
 
 - **M1（已完成）**：工作区基础、`tinpack.toml`、`TNPK` 单文件 EXE overlay、`ActionJournal`、静默 CLI 生命周期（`e2e_m1`）。
 - **M2（已完成）**：5 种格式配置深度合并、SQLite WAL 安全迁移、`.tpbak` 备份/还原、`ChangePreview` 差异预览、Win32 服务/注册表/快捷方式/钩子/Restart Manager（`e2e_m2`）。
-- **M3（已完成）**：Design B 纯 Rust `egui`/`eframe` 界面（`Aura Orb` + `420×468` `Spatial Sheet`）、自适应底栏、原生资源管理器选择器、深色/浅色/跟随系统主题、韩/英切换、WARP 回退、自动 PNG 截图。
+- **M3（已完成）**：悬浮界面 纯 Rust `egui`/`eframe` 界面（`Aura Orb` + `420×468` `Spatial Sheet`）、自适应底栏、原生资源管理器选择器、深色/浅色/跟随系统主题、韩/英切换、WARP 回退、自动 PNG 截图。
 - **M4（已完成）**：`crates/update`（`bsdiff+zstd` 增量补丁 + 自动全量回退 + Ed25519 签名静态更新源）+ `crates/updater`（`tinpack-updater.exe`）+ `tinpack keygen/release`（`e2e_m4`）。
-- **M5（已完成）**：`crates/studio`（`TinPack Studio` 可视化 GUI 构建器，包含 6 个编辑标签页、实时内嵌 Design B 预览、Ed25519 密钥生成与一键打包 `Setup.exe`）。
+- **M5（已完成）**：`crates/studio`（`TinPack Studio` 可视化 GUI 构建器，包含 6 个编辑标签页、实时内嵌 悬浮界面预览、Ed25519 密钥生成与一键打包 `Setup.exe`）。

@@ -8,7 +8,7 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 readme = "../../README.md"
-description = "Visual GUI builder for tinpack.toml manifests with live Design B preview and 1-click Setup.exe packing"
+description = "Visual GUI builder for tinpack.toml manifests with live Floating UI preview and 1-click Setup.exe packing"
 keywords = ["windows", "installer", "gui", "egui", "builder"]
 categories = ["gui", "development-tools"]
 

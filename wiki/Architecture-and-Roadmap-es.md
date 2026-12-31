@@ -12,11 +12,11 @@ TinPack está estructurado como un espacio de trabajo modular de Rust (`edition 
 |---|---|---|
 | `tinpack-core` | `crates/core` | Contenedor de superposición PE (`TNPK`), análisis/esquema de manifiesto, `InstallReceipt`, archivo `tar+zstd`, reversión `ActionJournal`, fusión profunda de configuración en 5 formatos, migraciones SQLite/externas, motor de copia de seguridad `.tpbak`, diff `ChangePreview`, integración Win32, registrador JSONL |
 | `tinpack` | `crates/packer` | CLI de `tinpack.exe` (`init`, `validate`, `schema`, `build` con `--updater`, `keygen`, `release`, `inspect`, `--sign-cmd`) |
-| `tinpack-ui` | `crates/ui` | Interfaz flotante Design B en Rust puro con `egui`/`eframe` 0.31 (Aura Orb y Spatial Sheet, modales, cuadros de diálogo nativos `rfd` del Explorador, `i18n`, `theme`, `capture`, soporte de vista previa integrada) |
+| `tinpack-ui` | `crates/ui` | Interfaz flotante en Rust puro con `egui`/`eframe` 0.31 (Aura Orb y Spatial Sheet, modales, cuadros de diálogo nativos `rfd` del Explorador, `i18n`, `theme`, `capture`, soporte de vista previa integrada) |
 | `tinpack-stub` | `crates/stub` | Instalador autoextraíble `tinpack-stub.exe` y tiempo de ejecución de mantenimiento independiente (GUI + CLI silenciosa) |
 | `tinpack-update` | `crates/update` | Firma/verificación Ed25519, transporte de fuentes estáticas `releases.json` + `.sig` (`https`, `\\UNC`, `file://`, local), motor delta `bsdiff+zstd` con respaldo automático completo, coordinador de actualizaciones (`check`, `diff`, `stage`, `apply`, `rollback_last`) |
 | `tinpack-updater` | `crates/updater` | Actualizador auxiliar independiente `tinpack-updater.exe` con CLI/JSON y utilidad de gestión de copias de seguridad `.tpbak` |
-| `tinpack-studio` | `crates/studio` | Constructor visual GUI `tinpack-studio.exe` para redactar `tinpack.toml`, vista previa Design B integrada en vivo, generación de claves Ed25519 y empaquetado de `Setup.exe` en 1 clic |
+| `tinpack-studio` | `crates/studio` | Constructor visual GUI `tinpack-studio.exe` para redactar `tinpack.toml`, vista previa de interfaz flotante integrada en vivo, generación de claves Ed25519 y empaquetado de `Setup.exe` en 1 clic |
 
 ---
 
@@ -78,6 +78,6 @@ Los 5 hitos (**M1–M5**) están **completados** en el **espacio de trabajo de 7
 
 - **M1 (Completado)**: base del espacio de trabajo, `tinpack.toml`, superposición de EXE único `TNPK`, `ActionJournal`, ciclo de vida CLI silencioso (`e2e_m1`).
 - **M2 (Completado)**: fusión profunda de configuración en 5 formatos, migraciones SQLite seguras con WAL, copia de seguridad/restauración `.tpbak`, diff `ChangePreview`, servicios/registro/accesos directos/hooks/Restart Manager de Win32 (`e2e_m2`).
-- **M3 (Completado)**: interfaz Design B en Rust puro con `egui`/`eframe` (`Aura Orb` + `Spatial Sheet` de `420×468`), barra inferior adaptativa, selector nativo del Explorador, temas Oscuro/Claro/Sistema, cambio KO/EN, respaldo WARP, captura PNG automatizada.
+- **M3 (Completado)**: interfaz flotante en Rust puro con `egui`/`eframe` (`Aura Orb` + `Spatial Sheet` de `420×468`), barra inferior adaptativa, selector nativo del Explorador, temas Oscuro/Claro/Sistema, cambio KO/EN, respaldo WARP, captura PNG automatizada.
 - **M4 (Completado)**: `crates/update` (parches delta `bsdiff+zstd` + respaldo automático completo + fuentes estáticas firmadas con Ed25519) + `crates/updater` (`tinpack-updater.exe`) + `tinpack keygen/release` (`e2e_m4`).
-- **M5 (Completado)**: `crates/studio` (constructor visual GUI `TinPack Studio` con 6 pestañas de edición, vista previa Design B integrada en vivo, generación de claves Ed25519 y empaquetado de `Setup.exe` en 1 clic).
+- **M5 (Completado)**: `crates/studio` (constructor visual GUI `TinPack Studio` con 6 pestañas de edición, vista previa de interfaz flotante integrada en vivo, generación de claves Ed25519 y empaquetado de `Setup.exe` en 1 clic).

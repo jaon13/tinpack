@@ -19,7 +19,7 @@ cargo test --workspace
 
 빌드 결과물:
 - `target\debug\tinpack.exe` — CLI 패커, 유효성 검사기, 스키마 생성기 및 검사기
-- `target\debug\tinpack-stub.exe` — 자동 압축 해제 설치 프로그램 및 독립 유지보수 런타임(Design B UI 내장)
+- `target\debug\tinpack-stub.exe` — 자동 압축 해제 설치 프로그램 및 독립 유지보수 런타임(플로팅 UI 내장)
 
 ---
 

@@ -12,11 +12,11 @@ TinPack はモジュール化された Rust ワークスペース（`edition = "
 |---|---|---|
 | `tinpack-core` | `crates/core` | コンテナ PE オーバーレイ（`TNPK`）、マニフェスト解析 / スキーマ、`InstallReceipt`、`tar+zstd` アーカイブ、`ActionJournal` ロールバック、5 形式設定ディープマージ、SQLite / 外部 DB マイグレーション、`.tpbak` バックアップエンジン、`ChangePreview` 差分、Win32 統合、JSONL ロガー |
 | `tinpack` | `crates/packer` | `tinpack.exe` CLI（`init`、`validate`、`schema`、`--updater` 付き `build`、`keygen`、`release`、`inspect`、`--sign-cmd`） |
-| `tinpack-ui` | `crates/ui` | ピュア Rust `egui`/`eframe` 0.31 Design B フローティング UI（Aura Orb & Spatial Sheet、モーダル、ネイティブ `rfd` エクスプローラーダイアログ、`i18n`、`theme`、`capture`、埋め込みプレビュー対応） |
+| `tinpack-ui` | `crates/ui` | ピュア Rust `egui`/`eframe` 0.31 フローティング UI（Aura Orb & Spatial Sheet、モーダル、ネイティブ `rfd` エクスプローラーダイアログ、`i18n`、`theme`、`capture`、埋め込みプレビュー対応） |
 | `tinpack-stub` | `crates/stub` | `tinpack-stub.exe` 自己解凍型インストーラーおよびスタンドアロン保守ランタイム（GUI + サイレント CLI） |
 | `tinpack-update` | `crates/update` | Ed25519 署名 / 検証、`releases.json` + `.sig` 静的フィードトランスポート（`https`、`\\UNC`、`file://`、ローカル）、自動フルフォールバック付き `bsdiff+zstd` 差分エンジン、更新コーディネーター（`check`、`diff`、`stage`、`apply`、`rollback_last`） |
 | `tinpack-updater` | `crates/updater` | `tinpack-updater.exe` 言語非依存 CLI/JSON サイドカーアップデーターおよび `.tpbak` バックアップ管理ユーティリティ |
-| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` `tinpack.toml` 作成用ビジュアル GUI ビルダー、ライブ埋め込み Design B プレビュー、Ed25519 鍵生成、ワンクリック `Setup.exe` パッキング |
+| `tinpack-studio` | `crates/studio` | `tinpack-studio.exe` `tinpack.toml` 作成用ビジュアル GUI ビルダー、ライブ埋め込み フローティング UI プレビュー、Ed25519 鍵生成、ワンクリック `Setup.exe` パッキング |
 
 ---
 
@@ -78,6 +78,6 @@ TinPack はモジュール化された Rust ワークスペース（`edition = "
 
 - **M1 (完了)**: ワークスペース基盤、`tinpack.toml`、`TNPK` 単一 EXE オーバーレイ、`ActionJournal`、サイレント CLI ライフサイクル（`e2e_m1`）。
 - **M2 (完了)**: 5 形式設定ディープマージ、SQLite WAL 対応マイグレーション、`.tpbak` バックアップ / 復元、`ChangePreview` 差分、Win32 サービス / レジストリ / ショートカット / フック / Restart Manager（`e2e_m2`）。
-- **M3 (完了)**: Design B ピュア Rust `egui`/`eframe` UI（`Aura Orb` + `420×468` `Spatial Sheet`）、状態適応型ドック、ネイティブエクスプローラーピッカー、Dark/Light/System テーマ、KO/EN 切替、WARP フォールバック、自動 PNG キャプチャ。
+- **M3 (完了)**: ピュア Rust フローティング `egui`/`eframe` UI（`Aura Orb` + `420×468` `Spatial Sheet`）、状態適応型ドック、ネイティブエクスプローラーピッカー、Dark/Light/System テーマ、KO/EN 切替、WARP フォールバック、自動 PNG キャプチャ。
 - **M4 (完了)**: `crates/update`（自動フルフォールバック付き `bsdiff+zstd` 差分パッチ + Ed25519 署名付き静的フィード）+ `crates/updater`（`tinpack-updater.exe`）+ `tinpack keygen/release`（`e2e_m4`）。
-- **M5 (完了)**: `crates/studio`（6 つの編集タブ、ライブ埋め込み Design B プレビュー、Ed25519 鍵生成、ワンクリック `Setup.exe` パッキングを備えた `TinPack Studio` ビジュアル GUI ビルダー）。
+- **M5 (完了)**: `crates/studio`（6 つの編集タブ、ライブ埋め込み フローティング UI プレビュー、Ed25519 鍵生成、ワンクリック `Setup.exe` パッキングを備えた `TinPack Studio` ビジュアル GUI ビルダー）。

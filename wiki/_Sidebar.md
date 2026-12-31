@@ -22,7 +22,7 @@
 
 - 🏠 [[Home]]
 - 🚀 [[Quickstart & Authoring|Quickstart-and-Authoring]]
-- ✨ [[Design B Floating UI|Design-B-Floating-UI]]
+- ✨ [[Floating UI|Floating-UI]]
 - 🔀 [[Config Merge & DB Migrations|Config-Merge-and-DB-Migrations]]
 - ⏱️ [[Time-Machine Backup & Restore|Time-Machine-Backup-and-Restore]]
 - ⌨️ [[CLI & Silent Deployment|CLI-and-Silent-Deployment]]
@@ -36,7 +36,7 @@
 
 - 🏠 [[홈|Home-ko]]
 - 🚀 [[빠른 시작 및 패키징|Quickstart-and-Authoring-ko]]
-- ✨ [[Design B 플로팅 UI|Design-B-Floating-UI-ko]]
+- ✨ [[Floating UI 플로팅 UI|Floating-UI-ko]]
 - 🔀 [[설정 병합 및 DB 마이그레이션|Config-Merge-and-DB-Migrations-ko]]
 - ⏱️ [[타임머신 백업 및 복원|Time-Machine-Backup-and-Restore-ko]]
 - ⌨️ [[CLI 및 무인 배포|CLI-and-Silent-Deployment-ko]]
@@ -52,7 +52,7 @@
 
 - 🏠 [[Inicio|Home-es]]
 - 🚀 [[Inicio rápido y empaquetado|Quickstart-and-Authoring-es]]
-- ✨ [[Interfaz flotante Design B|Design-B-Floating-UI-es]]
+- ✨ [[Interfaz flotante Floating UI|Floating-UI-es]]
 - 🔀 [[Fusión de configuración y migraciones de DB|Config-Merge-and-DB-Migrations-es]]
 - ⏱️ [[Copia de seguridad y restauración Time-Machine|Time-Machine-Backup-and-Restore-es]]
 - ⌨️ [[CLI y despliegue silencioso|CLI-and-Silent-Deployment-es]]
@@ -68,7 +68,7 @@
 
 - 🏠 [[首页|Home-zh-CN]]
 - 🚀 [[快速开始与打包指南|Quickstart-and-Authoring-zh-CN]]
-- ✨ [[Design B 悬浮界面|Design-B-Floating-UI-zh-CN]]
+- ✨ [[Floating UI 悬浮界面|Floating-UI-zh-CN]]
 - 🔀 [[配置合并与数据库迁移|Config-Merge-and-DB-Migrations-zh-CN]]
 - ⏱️ [[时间机器备份与还原|Time-Machine-Backup-and-Restore-zh-CN]]
 - ⌨️ [[CLI 与静默部署|CLI-and-Silent-Deployment-zh-CN]]
@@ -84,7 +84,7 @@
 
 - 🏠 [[ホーム|Home-ja]]
 - 🚀 [[クイックスタートとパッケージ作成|Quickstart-and-Authoring-ja]]
-- ✨ [[Design B フローティング UI|Design-B-Floating-UI-ja]]
+- ✨ [[Floating UI フローティング UI|Floating-UI-ja]]
 - 🔀 [[設定マージと DB マイグレーション|Config-Merge-and-DB-Migrations-ja]]
 - ⏱️ [[タイムマシンバックアップと復元|Time-Machine-Backup-and-Restore-ja]]
 - ⌨️ [[CLI とサイレント配布|CLI-and-Silent-Deployment-ja]]
