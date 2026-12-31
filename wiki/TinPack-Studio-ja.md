@@ -11,14 +11,23 @@ Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×76
 ## 1. ビジュアルプレビュー
 
 | App & Branding (Dark) | Auto-Update (Light) |
-|---|---|
-| ![TinPack Studio Branding Dark](../docs/screenshots/studio/en/dark/studio_branding.png) | ![TinPack Studio Update Light](../docs/screenshots/studio/en/light/studio_update.png) |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_branding.png" width="460" alt="TinPack Studio Branding Dark" /><br /><sub>Design B のライブプレビューを見ながら、アプリ名・バージョン・アクセントカラー・テーマを編集できます。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/light/studio_update.png" width="460" alt="TinPack Studio Update Light" /><br /><sub>更新フィードやチャネルを設定し、ワンクリックで Ed25519 署名鍵を生成できます。</sub> |
 | **Backup (`.tpbak`) (Dark)** | **Build & TOML (Dark)** |
-| ![TinPack Studio Backup Dark](../docs/screenshots/studio/en/dark/studio_backup.png) | ![TinPack Studio Build Dark](../docs/screenshots/studio/en/dark/studio_build.png) |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_backup.png" width="460" alt="TinPack Studio Backup Dark" /><br /><sub>タイムマシンバックアップ / スナップショットバックアップ (.tpbak) の自動作成や保持上限を設定できます。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_build.png" width="460" alt="TinPack Studio Build Dark" /><br /><sub>生成された `tinpack.toml` を確認し、リアルタイムログを見ながら `Setup.exe` をビルドできます。</sub> |
 
 ---
 
-## 2. レイアウトとトップバー
+## 2. 4 つの簡単なステップで最初の `Setup.exe` を作成
+
+1. **アプリ情報と見た目を入力（`App & Branding`）**: 製品名、App ID、バージョン、発行元、アクセントカラー、テーマを入力すると、右側の Design B ライブプレビューにすぐ反映されます。
+2. **ファイルと追加機能を選ぶ**: **`Files & Components`** で配布するフォルダーを指定します。必要に応じて、安全な設定マージや SQLite マイグレーション（**`Config & DB`**）、タイムマシンバックアップ / スナップショットバックアップ (.tpbak)（**`Backup`**）、ワンクリック **`Generate Ed25519 Keypair`** 付きの署名済み自動更新（**`Auto-Update`**）を有効にします。
+3. **実際の画面をプレビューで確認する**: 右側のプレビューを **`Fresh`**、**`Installed`**、**`Orb`** で切り替え、ユーザーに見える画面をそのまま確かめます。オフにした機能は自動的に隠れます。
+4. **ワンクリックでビルドする（`Build & TOML`）**: 上部バーの緑色の **`Valid`** バッジを確認し、生成された `tinpack.toml` の確認・コピーと出力先 `Setup.exe` パスの指定を済ませて **`Build Setup.exe`** をクリックします。
+
+---
+
+## 3. レイアウトとトップバー
 
 - **トップツールバー**: `New`、`Open`、`Save`、`Save As`、検証エラーを表示するライブ **`Valid` / `Invalid` ホバーピル**、ライブ **`KO / EN`** 切替スイッチ、**`Dark / Light`** クローム切替、およびプライマリの **`Build Setup.exe`** CTA を配置。
 - **左サイドバー (`172px`)**: 6 つの編集タブを切り替え。
@@ -27,20 +36,20 @@ Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×76
 
 ---
 
-## 3. 6 つの編集タブ
+## 4. 6 つの編集タブ
 
 | # | タブ | 主な設定項目 |
 |---|---|---|
 | 1 | **App & Branding** | App ID、名前、SemVer バージョン、発行元、起動 EXE、6 色プリセットアクセントスウォッチ + 16 進ピッカー、マニフェストテーマ、既定ロケール、UI モード（`Floating Pod` / `Classic`）、`always_on_top`、`auto_collapse_on_run`、KO/EN EULA ファイルパス。 |
 | 2 | **Files & Components** | インストールスコープモード、既定スコープ、必要ディスク容量（MB）、動的 `[[components]]` リスト（追加 / 削除、ID、KO/EN 名、ソースフォルダーピッカー、必須 / 既定選択フラグ）。 |
 | 3 | **Config & DB** | 動的 `[[config_updates]]`（`json`、`yaml`、`toml`、`ini`、`xml`）および `[[db_migrations]]`（`sqlite`、`external`）エントリ。対象パスとソースファイル / フォルダーピッカー付き。 |
-| 4 | **Backup (`.tpbak`)** | バックアップ機能の有効 / 無効、アップグレード / アンインストール前自動バックアップ、データベース含有トグル、バックアップ保存先フォルダー、最大スナップショット保持数（`All` または N）、UI 上での保存先 / 保持数変更可否トグル。 |
+| 4 | **Backup (`.tpbak`)** | タイムマシンバックアップ / スナップショットバックアップ (.tpbak) の有効 / 無効、アップグレード / アンインストール前自動バックアップ、データベース含有トグル、バックアップ保存先フォルダー、最大スナップショット保持数（`All` または N）、UI 上での保存先 / 保持数変更可否トグル。 |
 | 5 | **Auto-Update** | 自動更新タブの有効 / 無効、フィード URL、チャネル、Base64 Ed25519 公開鍵、アップデーターサイドカー同梱トグル、そして選択フォルダーへ `release.key` と `release.pub` を出力し `public_key_ed25519` を自動入力するワンクリック **`Generate Ed25519 Keypair`** ボタン。 |
 | 6 | **Build & TOML** | スタブ EXE パス、任意アップデーター EXE パス（`FLAG_HAS_UPDATER`）、出力 `Setup.exe` パス、Zstd 圧縮レベル、任意の Authenticode 署名コマンド、Copy ボタン付きライブ読み取り専用 **`tinpack.toml` プレビュー**（常に `[app]` を先頭にクリーン表示）、バックグラウンドビルド進捗およびログのストリーミング表示。 |
 
 ---
 
-## 4. ライブ埋め込み Design B プレビュー
+## 5. ライブ埋め込み Design B プレビュー
 
 右側のプレビューペインは実際の `crates/ui` レンダラーを分離されたスコープ付き `egui::Visuals` で実行するため、Studio 外枠が Light でも Dark の Design B プレビューを鮮明に描画できます（逆も同様）。
 
@@ -53,7 +62,7 @@ Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×76
 
 ---
 
-## 5. ワンクリック `Setup.exe` ビルド
+## 6. ワンクリック `Setup.exe` ビルド
 
 **`Build Setup.exe`** をクリックすると `mpsc` チャンネル接続のバックグラウンドスレッドで処理が走り、UI の応答性を保ちます。
 1. マニフェストを検証し、コンポーネントファイルおよび補助ファイル（`config_updates`、`db_migrations`、ブランディング / EULA）を収集します。
@@ -65,7 +74,7 @@ Sealed Tin Pack アプリアイコンを備えたリサイズ可能な `1220×76
 
 ---
 
-## 6. CLI フラグ
+## 7. CLI フラグ
 
 ```powershell
 tinpack-studio.exe `

@@ -114,6 +114,24 @@
       "safe.c2.body": "Workspace lints deny unwrap(), panic!(), todo!(), and undocumented unsafe blocks. All unsafe Win32 code is isolated in win32.rs.",
       "safe.c3.title": "Permissive Licensing",
       "safe.c3.body": "MIT OR Apache-2.0 dual license checked by cargo-deny. Zero telemetry, zero external proxies, zero VC++/WebView2 runtimes.",
+      "ui.s1.title": "Pick Folder & Install",
+      "ui.s1.body": "Open Setup.exe, check free drive space, click Change to pick a folder via Windows Explorer, and start installing.",
+      "ui.s2.title": "Auto-Collapse to Orb",
+      "ui.s2.body": "While installing, the sheet shrinks into a draggable 156×64 Floating Aura Orb so you can keep working uninterrupted.",
+      "ui.s3.title": "Preview Diff & Update",
+      "ui.s3.body": "Re-open Setup.exe after install to switch to [Manage | Options | Backup | Update] and inspect file, config, and DB diffs first.",
+      "ui.s4.title": "Save & Restore .tpbak",
+      "ui.s4.body": "Save named snapshots, lock key restore points against auto-pruning, roll back safely, or export/import offline.",
+      "ui.wiki_cta": "Full Design B UI Guide & All Screenshots →",
+      "studio.s1.title": "Brand Your App",
+      "studio.s1.body": "Set product name, App ID, version, accent color, and theme in App & Branding — the right preview updates live.",
+      "studio.s2.title": "Add Files & Features",
+      "studio.s2.body": "Pick your payload folder, then optionally enable config merge, DB migrations, .tpbak backup, or Ed25519 auto-updates.",
+      "studio.s3.title": "Check Live Preview",
+      "studio.s3.body": "Switch between Fresh, Installed, and Orb modes on the right to verify the exact UI users will see.",
+      "studio.s4.title": "1-Click Build Setup.exe",
+      "studio.s4.body": "Confirm the green Valid badge, inspect the generated tinpack.toml, and click Build Setup.exe to package immediately.",
+      "studio.wiki_cta": "Full TinPack Studio Guide & CLI Flags →",
       "foot.note": "MIT OR Apache-2.0 · Pure Rust Windows Installer, Sibling to tinbox.",
     },
     ko: {
@@ -228,6 +246,24 @@
       "safe.c2.body": "워크스페이스 린트로 unwrap(), panic!(), todo!(), 문서화되지 않은 unsafe를 금지하며 Win32 unsafe는 win32.rs에 격리했습니다.",
       "safe.c3.title": "자유로운 라이선스",
       "safe.c3.body": "cargo-deny 검증을 통과한 MIT OR Apache-2.0 듀얼 라이선스이며, 텔레메트리·프록시·VC++/WebView2 의존이 전혀 없습니다.",
+      "ui.s1.title": "폴더 선택 후 설치",
+      "ui.s1.body": "Setup.exe를 열고 여유 용량을 확인한 뒤, 변경 버튼으로 기본 탐색기에서 폴더를 선택해 설치를 시작합니다.",
+      "ui.s2.title": "플로팅 오브 자동 축소",
+      "ui.s2.body": "설치가 시작되면 156×64 플로팅 아우라 오브로 작아집니다. 원하는 위치로 드래그해 다른 작업을 계속하세요.",
+      "ui.s3.title": "변경 비교 후 업데이트",
+      "ui.s3.body": "설치 후 다시 열면 [관리 | 옵션 | 백업 | 업데이트]로 바뀌며, 변경 내용 보기로 파일·설정·DB 차이를 먼저 확인합니다.",
+      "ui.s4.title": ".tpbak 저장 및 복원",
+      "ui.s4.body": "메모와 함께 스냅샷을 저장하고 중요 시점은 잠금으로 보호하며, 언제든 복원하거나 오프라인으로 내보내기/불러오기 합니다.",
+      "ui.wiki_cta": "Design B UI 전체 가이드 및 스크린샷 보기 →",
+      "studio.s1.title": "앱 정보와 테마 설정",
+      "studio.s1.body": "앱 이름, ID, 버전, 포인트 색상, 테마를 입력하면 오른쪽 Design B 미리보기가 즉시 바뀝니다.",
+      "studio.s2.title": "파일과 선택 기능 추가",
+      "studio.s2.body": "배포 폴더를 고르고 필요할 때만 설정 병합, DB 마이그레이션, .tpbak 백업, Ed25519 자동 업데이트를 켭니다.",
+      "studio.s3.title": "실시간 미리보기 확인",
+      "studio.s3.body": "오른쪽에서 신규 설치·설치됨·오브 모드를 전환해 사용자에게 실제로 보일 화면을 미리 검증합니다.",
+      "studio.s4.title": "원클릭 Setup.exe 빌드",
+      "studio.s4.body": "상단의 Valid 배지를 확인하고 자동 생성된 tinpack.toml을 검토한 뒤 빌드 버튼으로 단일 Setup.exe를 만듭니다.",
+      "studio.wiki_cta": "TinPack Studio 전체 가이드 및 CLI 옵션 보기 →",
       "foot.note": "MIT OR Apache-2.0 · tinbox 형제 프로젝트, 순수 Rust Windows 인스톨러.",
     },
   };
@@ -334,6 +370,10 @@
     if (langBtn) langBtn.textContent = state.lang === "ko" ? "EN" : "KO";
     const themeBtn = document.getElementById("theme-toggle");
     if (themeBtn) themeBtn.textContent = state.theme === "dark" ? "Light" : "Dark";
+    const uiWiki = document.getElementById("ui-wiki-link");
+    if (uiWiki) uiWiki.href = state.lang === "ko" ? "https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko" : "https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI";
+    const studioWiki = document.getElementById("studio-wiki-link");
+    if (studioWiki) studioWiki.href = state.lang === "ko" ? "https://github.com/jaon13/tinpack/wiki/TinPack-Studio-ko" : "https://github.com/jaon13/tinpack/wiki/TinPack-Studio";
   }
 
   function updateImages() {

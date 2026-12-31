@@ -894,6 +894,33 @@ p code, td code {
   font-weight: 600;
 }
 
+.step-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.step-card h3 {
+  margin: 8px 0 6px;
+  font-size: 0.96rem;
+}
+
+.step-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
@@ -917,7 +944,11 @@ p code, td code {
 }
 
 @media (max-width: 960px) {
-  .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-row, .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-grid, .sec-grid { grid-template-columns: 1fr; }
   .nav-links { display: none; }
+}
+
+@media (max-width: 640px) {
+  .step-grid { grid-template-columns: 1fr; }
 }

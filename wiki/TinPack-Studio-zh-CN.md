@@ -11,14 +11,23 @@
 ## 1. 界面预览
 
 | 应用与品牌（深色） | 自动更新（浅色） |
-|---|---|
-| ![TinPack Studio Branding Dark](../docs/screenshots/studio/en/dark/studio_branding.png) | ![TinPack Studio Update Light](../docs/screenshots/studio/en/light/studio_update.png) |
-| **备份（`.tpbak`）（深色）** | **构建与 TOML（深色）** |
-| ![TinPack Studio Backup Dark](../docs/screenshots/studio/en/dark/studio_backup.png) | ![TinPack Studio Build Dark](../docs/screenshots/studio/en/dark/studio_build.png) |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_branding.png" width="460" alt="TinPack Studio Branding Dark" /><br /><sub>编辑应用名称、版本号、强调色与主题，右侧实时预览 Design B 效果。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/light/studio_update.png" width="460" alt="TinPack Studio Update Light" /><br /><sub>配置更新源与发布通道，并可一键生成 Ed25519 签名密钥对。</sub> |
+| **时间机器备份 / 快照备份 (.tpbak)（深色）** | **构建与 TOML（深色）** |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_backup.png" width="460" alt="TinPack Studio Backup Dark" /><br /><sub>设置 `.tpbak` 时间机器备份 / 快照备份、自动备份时机与保留数量上限。</sub> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/studio/en/dark/studio_build.png" width="460" alt="TinPack Studio Build Dark" /><br /><sub>查看实时生成的 `tinpack.toml`，并带进度日志一键构建 `Setup.exe`。</sub> |
 
 ---
 
-## 2. 布局与顶部工具栏
+## 2. 4 步轻松构建你的第一个 `Setup.exe`
+
+1. **填写应用信息与外观（`App & Branding`）**：输入产品名称、App ID、版本号、发布者、强调色和主题，右侧的 Design B 实时预览会立即同步变化。
+2. **选择文件与可选功能**：在 **`Files & Components`** 中浏览并选择要打包的文件夹。按需在 **`Config & DB`** 添加安全的配置合并或 SQLite 迁移，在 **`Backup`** 开启时间机器备份 / 快照备份 (`.tpbak`)，或在 **`Auto-Update`** 中配置带签名的自动更新并一键点击 **`Generate Ed25519 Keypair`** 生成密钥对。
+3. **实时核对最终用户界面**：在右侧预览栏切换 **`Fresh`**、**`Installed`** 和 **`Orb`**，所见即所得地确认用户实际看到的画面。未开启的功能会自动隐藏，不会出现多余按钮。
+4. **一键构建（`Build & TOML`）**：确认顶部状态胶囊为绿色 **`Valid`**，检查或复制生成的 `tinpack.toml`，选择输出的 `Setup.exe` 路径，点击 **`Build Setup.exe`** 即可完成打包。
+
+---
+
+## 3. 布局与顶部工具栏
 
 - **顶部工具栏**：`New`、`Open`、`Save`、`Save As`、实时展示校验错误的 **`Valid` / `Invalid` 悬停胶囊**、实时 **`KO / EN`** 语言切换器、**`Dark / Light`** 外框主题开关，以及主操作按钮 **`Build Setup.exe`**。
 - **左侧导航栏（`172px`）**：在 6 个编辑标签页之间切换。
@@ -27,20 +36,20 @@
 
 ---
 
-## 3. 六个编辑标签页
+## 4. 六个编辑标签页
 
 | # | 标签页 | 核心设置 |
 |---|---|---|
 | 1 | **应用与品牌（App & Branding）** | App ID、名称、SemVer 版本号、发布者、启动 EXE、6 个预设强调色色块 + 十六进制选择器、清单主题、默认语言、UI 模式（`Floating Pod` / `Classic`）、`always_on_top`、`auto_collapse_on_run`、韩/英 EULA 文件路径。 |
 | 2 | **文件与组件（Files & Components）** | 安装范围模式、默认范围、所需磁盘空间（MB）以及动态 `[[components]]` 列表（增/删、ID、韩/英名称、源文件夹选择器、必选与默认勾选标记）。 |
 | 3 | **配置与数据库（Config & DB）** | 动态 `[[config_updates]]`（`json`、`yaml`、`toml`、`ini`、`xml`）与 `[[db_migrations]]`（`sqlite`、`external`）条目，支持目标路径与源文件/文件夹选择器。 |
-| 4 | **备份（`.tpbak`）** | 启用/禁用备份功能、升级/卸载前自动备份、包含数据库开关、备份存储目录、最大快照保留数量（`All` 或 N），以及是否允许终端用户在界面中修改存储目录/保留策略的开关。 |
+| 4 | **时间机器备份 / 快照备份 (.tpbak)** | 启用/禁用备份功能、升级/卸载前自动备份、包含数据库开关、备份存储目录、最大快照保留数量（`All` 或 N），以及是否允许终端用户在界面中修改存储目录/保留策略的开关。 |
 | 5 | **自动更新（Auto-Update）** | 启用/禁用自动更新标签页、更新源 URL、发布通道、Base64 Ed25519 公钥、旁路更新器打包开关，以及一键 **`Generate Ed25519 Keypair`** 按钮（向选定目录写入 `release.key` 与 `release.pub` 并自动填充 `public_key_ed25519`）。 |
 | 6 | **构建与 TOML（Build & TOML）** | Stub EXE 路径、可选 Updater EXE 路径（`FLAG_HAS_UPDATER`）、输出 `Setup.exe` 路径、Zstd 压缩级别、可选 Authenticode 签名命令、带复制按钮的实时只读 **`tinpack.toml` 预览**（`[app]` 始终清晰置于开头），以及流式后台构建进度与日志输出。 |
 
 ---
 
-## 4. 实时内嵌 Design B 预览
+## 5. 实时内嵌 Design B 预览
 
 右侧预览窗格运行真实的 `crates/ui` 渲染器，并通过隔离作用域的 `egui::Visuals` 进行渲染，因此即使 Studio 外框设为浅色，深色 Design B 预览也能清晰呈现（反之亦然）。
 
@@ -53,7 +62,7 @@
 
 ---
 
-## 5. 一键构建 `Setup.exe`
+## 6. 一键构建 `Setup.exe`
 
 点击 **`Build Setup.exe`** 会通过 `mpsc` 通道在后台线程执行打包，确保界面始终保持流畅响应：
 1. 校验清单并收集组件文件及附加文件（`config_updates`、`db_migrations`、品牌/EULA）。
@@ -65,7 +74,7 @@
 
 ---
 
-## 6. CLI 参数
+## 7. CLI 参数
 
 ```powershell
 tinpack-studio.exe `

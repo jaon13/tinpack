@@ -2,23 +2,76 @@
 
 # Interfaz flotante Design B (`crates/ui`)
 
-TinPack incluye una interfaz de escritorio en **Rust puro con `egui`/`eframe` 0.31** (`tinpack-ui`) basada en el diseño **Design B: Aura Orb & Spatial Sheet**. Evita entornos de ejecución de navegador pesados (cero WebView2, cero Electron) y se inicia directamente desde el único binario `Setup.exe`.
+TinPack incluye una interfaz de escritorio en **Rust puro con `egui`/`eframe` 0.31** (`tinpack-ui`) basada en el diseño **Design B: Aura Orb & Spatial Sheet**. Se inicia directamente desde el único binario `Setup.exe` con **cero dependencias externas en tiempo de ejecución** (sin WebView2, sin Electron y sin VC++ Redistributable).
 
 ---
 
-## 1. Arquitectura visual
+## 1. Galería de capturas de pantalla
 
-- **Aura Orb contraído (`64×64` o píldora ancha `156×64`)**: flota de manera discreta en pantalla mientras se ejecutan operaciones largas, mostrando un arco orbital giratorio, el porcentaje de progreso y el icono Sealed Tin Pack. Al hacer clic se expande la lámina; al arrastrarlo se recoloca en cualquier punto dentro del área de trabajo del monitor principal.
-- **Spatial Sheet expandido (`420×468`, tamaño unificado)**: dimensiones fijas de `420×468` en todas las pestañas **y** ventanas modales (`Diff`, `Log`, `EULA`), de modo que abrir *Ver cambios* o *Registros* nunca salta ni cambia el tamaño de la ventana.
+### Tema oscuro (las 7 pantallas)
+
+| Instalación (limpia) | Aura Orb flotante (`156×64`) |
+| :---: | :---: |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/dark/ui_install.png" width="320" alt="Pantalla de instalación de TinPack (Oscuro)" /> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/dark/ui_orb.png" width="180" alt="Aura Orb flotante de TinPack (Oscuro)" /> |
+| **Opciones** | **Administrar (ya instalado)** |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/dark/ui_options.png" width="320" alt="Pantalla de opciones de TinPack (Oscuro)" /> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/dark/ui_manage.png" width="320" alt="Pantalla de administración de TinPack (Oscuro)" /> |
+| **Copia de seguridad Time-Machine / instantánea (`.tpbak`)** | **Actualización** |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/dark/ui_backup.png" width="320" alt="Pantalla de copia de seguridad de TinPack (Oscuro)" /> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/dark/ui_update.png" width="320" alt="Pantalla de actualización de TinPack (Oscuro)" /> |
+| **Vista previa de cambios (Pre-Flight Diff)** | |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/dark/ui_diff.png" width="320" alt="Modal Pre-Flight Diff de TinPack (Oscuro)" /> | |
+
+### Vista previa del tema claro
+
+| Instalación (Claro) | Copia de seguridad (Claro) | Vista previa de cambios (Claro) |
+| :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/light/ui_install.png" width="260" alt="Pantalla de instalación de TinPack (Claro)" /> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/light/ui_backup.png" width="260" alt="Pantalla de copia de seguridad de TinPack (Claro)" /> | <img src="https://raw.githubusercontent.com/jaon13/tinpack/main/docs/screenshots/en/light/ui_diff.png" width="260" alt="Modal Pre-Flight Diff de TinPack (Claro)" /> |
+
+---
+
+## 2. Guía sencilla paso a paso
+
+### A. Instalación por primera vez
+1. **Abre `Setup.exe`**: TinPack muestra la pantalla clara `[Install | Options]` junto con el espacio libre en tiempo real de la unidad de destino.
+2. **Elige una carpeta**: Haz clic en **`Change`** para seleccionar tu carpeta de instalación mediante el cuadro de diálogo nativo del Explorador de Windows (TinPack se aparta automáticamente para que el Explorador nunca quede oculto detrás).
+3. **Ajusta las opciones (opcional)**: Abre la pestaña **`Options`** para elegir un ajuste preestablecido o activar componentes opcionales.
+4. **Inicia y sigue trabajando**: Acepta los términos (si están configurados) y haz clic en **`Install`**. La ventana se contrae automáticamente al **Aura Orb flotante de `156×64`** mostrando el progreso — arrástralo a cualquier lugar donde no moleste mientras sigues trabajando, o haz clic en él para expandirlo.
+5. **Inicia la aplicación**: Al finalizar, haz clic en **`Launch`** para abrir la aplicación y cerrar el instalador de forma limpia.
+
+### B. Administración y actualizaciones seguras (después de instalar)
+1. **Vuelve a abrir `Setup.exe` (o ábrelo desde Aplicaciones de Windows)**: La barra inferior cambia automáticamente a **`[Manage | Options | Backup | Update]`** (`Install` desaparece).
+2. **Revisa los cambios primero**: En la pestaña **`Update`**, haz clic en **`View Changes`** para abrir el modal Diff de 3 pestañas (`Summary | Config | DB`) y revisar cada archivo, ajuste y cambio de base de datos antes de tocar el disco.
+3. **Actualiza con seguridad**: Haz clic en **`Update`**. Cuando la copia de seguridad está activada, TinPack crea automáticamente una copia de seguridad Time-Machine / instantánea `.tpbak` antes de aplicar los cambios.
+
+### C. Copia de seguridad Time-Machine / instantánea y restauración (`.tpbak`)
+1. **Guarda un punto de restauración**: Abre **`Backup`**, escribe una nota breve (por ejemplo, `before-upgrade`) y haz clic en **`Save`**.
+2. **Protege las instantáneas importantes**: Activa el icono de candado en cualquier punto de restauración clave para que los límites automáticos de retención (`3 | 5 | 10 | Unlimited`) nunca lo eliminen.
+3. **Restaura con seguridad**: Haz clic en **`Restore`** para volver a una copia anterior. TinPack guarda primero tu estado actual para que incluso una restauración pueda deshacerse.
+4. **Mueve entre PC**: Usa **`Export`** / **`Import`** para guardar o cargar archivos de copia de seguridad Time-Machine / instantánea `.tpbak` sin conexión.
+
+### D. Controles de ventana y consejos de vista previa en vivo
+- **Asa de arrastre (barra superior central)**: Arrastra la ventana o el Orb contraído a cualquier punto del monitor principal.
+- **`KO / EN`**: Cambia al instante el idioma de la interfaz desde el encabezado.
+- **`Pin`**: Mantén la ventana flotante siempre encima de otras aplicaciones (o desactívalo para que se comporte como una ventana normal).
+- **`—` (Minimizar a Orb)**: Contrae la ventana al compacto Aura Orb de `156×64` en cualquier momento.
+- **`×` (Cerrar)**: Sal del instalador de forma segura.
+- **Pruébalo sin tocar el disco**:
+  ```powershell
+  tinpack-stub.exe --ui-demo            # Fresh install preview
+  tinpack-stub.exe --ui-demo-installed  # Installed app preview (Manage / Backup / Update)
+  ```
+
+---
+
+## 3. Arquitectura visual y transformación inteligente
+
+- **Aura Orb contraído (`64×64` o píldora ancha `156×64`)**: muestra un arco orbital giratorio, el porcentaje de progreso y el icono Sealed Tin Pack durante operaciones largas.
+- **Spatial Sheet expandido (`420×468`, tamaño unificado)**: dimensiones fijas en todas las pestañas **y** ventanas modales (`Diff`, `Log`, `EULA`), de modo que abrir *View Changes* o *Logs* nunca salta ni cambia el tamaño de la ventana.
 - **Barra inferior fija (*Locked Bottom Dock*)**: la barra de navegación inferior en formato de píldoras permanece fijada en una posición Y constante sin importar la altura del contenido de cada pestaña.
-- **Transformación inteligente en 3 etapas según estado**:
-  1. `Interactive` (`Install`, `Options`, `Backup`, `Update`, `Maintenance`, `Modify`, `Uninstall`)
-  2. `Running` (arco de progreso, estado del paso, minimizar a orbe, visor de registros)
-  3. `Attention` (`Lock`, `Error`, `Done` con opción de iniciar y salir o solicitud de reinicio)
+- **Transformación inteligente en 3 etapas según estado**: `Interactive` (`Install`, `Options`, `Backup`, `Update`, `Manage`, `Modify`, `Uninstall`) → `Running` (contracción a Orb, estado del paso, visor de registros) → `Attention` (`Lock`, `Error`, `Done` con opción de iniciar y salir o solicitud de reinicio).
 
 ---
 
-## 2. Visibilidad estrictamente adaptativa
+## 4. Visibilidad estrictamente adaptativa
 
 TinPack nunca satura las pantallas del usuario final con controles irrelevantes:
 
@@ -37,26 +90,20 @@ Adaptación según manifiesto:
 
 ---
 
-## 3. Controles coherentes y selector nativo del Explorador
+## 5. Controles coherentes, temas y accesibilidad
 
-- **`folder_card`**: diseño de ruta en dos filas compartido entre `Install Folder`, `Data Folder` y `Backup Folder`. La fila 1 contiene la etiqueta atenuada y las acciones `compact_pill_button` con contorno alineadas a la derecha (`Change`, y opcionalmente `Import`); la fila 2 muestra una ruta de ancho completo en una sola línea truncada con información sobre herramientas (*tooltip*) de la ruta completa al pasar el cursor — evitando superposiciones en rutas de directorio largas.
-- **`segmented_pill_track`**: carril redondeado compartido usado de forma coherente en los ajustes preestablecidos de `Options` (`Standard | With Service | Minimal`), la retención de `Backup` (`3 | 5 | 10 | Unlimited`), las pestañas del modal Diff (`Summary | Config | DB`) y la barra inferior.
-- **Selector nativo del Explorador de Windows (`rfd::FileDialog`)**: hacer clic en `Change` abre directamente el cuadro de diálogo de carpetas nativo del sistema operativo. `with_native_dialog` desactiva temporalmente `HWND_TOPMOST` mientras el Explorador está abierto y lo restaura al cerrar para que los cuadros de diálogo nunca queden ocultos detrás de la ventana flotante.
+- **`folder_card`**: diseño de ruta en dos filas compartido entre `Install Folder`, `Data Folder` y `Backup Folder`. La fila 1 contiene la etiqueta atenuada y los botones con contorno alineados a la derecha (`Change`, y opcionalmente `Import`); la fila 2 muestra una ruta de ancho completo en una sola línea truncada con información sobre herramientas (*tooltip*) de la ruta completa al pasar el cursor.
+- **`segmented_pill_track`**: carril redondeado compartido usado en los ajustes preestablecidos de `Options`, la retención de `Backup` (`3 | 5 | 10 | Unlimited`), las pestañas del modal Diff (`Summary | Config | DB`) y la barra inferior.
+- **Selector nativo del Explorador de Windows (`rfd::FileDialog`)**: `with_native_dialog` desactiva temporalmente `HWND_TOPMOST` mientras el Explorador está abierto y lo restaura al cerrar.
 - **Controles de ventana dibujados vectorialmente**: los botones circulares vectoriales personalizados `×`, `—` y `Pin` evitan glifos Unicode faltantes en distintas fuentes de Windows.
-
----
-
-## 4. Garantía sin jerga técnica, temas e idiomas
-
-- **Cambio bilingüe en vivo (`KO / EN`)**: detecta automáticamente la configuración regional de Windows al iniciar y permite al usuario cambiar instantáneamente desde el encabezado.
-- **Prueba de cero jerga técnica**: una prueba unitaria en `crates/ui/src/i18n.rs` verifica que las cadenas visibles para el usuario final nunca filtren términos internos (`bsdiff`, `zstd`, `CRC32`, `PE overlay`, etc.).
+- **Garantía sin jerga técnica**: una prueba unitaria en `crates/ui/src/i18n.rs` verifica que las cadenas visibles para el usuario final nunca filtren términos internos (`bsdiff`, `zstd`, `CRC32`, `PE overlay`, etc.).
 - **Fuentes dinámicas del sistema**: carga dinámicamente `malgun.ttf` / `segoeui.ttf` (más sus variantes en negrita) en tiempo de ejecución para ofrecer tipografía nítida en coreano y caracteres latinos.
 - **Temas Oscuro / Claro / Sistema**: admite los modos explícitos `dark`, `light` o `system` (que sigue al SO) con superficies RGB opacas y recorte redondeado Win32 `CreateRoundRectRgn` / `SetWindowRgn` para evitar esquinas negras de DX12.
-- **GPU por hardware + respaldo automático WARP**: inicializa `wgpu` primero en la GPU de hardware; si falla la inicialización del controlador, reintenta automáticamente con renderizado por software Microsoft WARP (`--force-warp` o `TINPACK_FORCE_WARP=1` fuerzan WARP explícitamente).
+- **GPU por hardware + respaldo automático WARP**: inicializa `wgpu` primero en la GPU de hardware y recurre automáticamente al renderizado por software Microsoft WARP (`--force-warp` o `TINPACK_FORCE_WARP=1`).
 
 ---
 
-## 5. Captura visual automatizada (`--capture-dir`)
+## 6. Captura visual automatizada (`--capture-dir`)
 
 Para documentación, QA y verificación visual en CI, `tinpack-stub.exe` incluye un secuenciador integrado de capturas de pantalla desde el *framebuffer*:
 

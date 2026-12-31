@@ -71,6 +71,14 @@ flowchart LR
 
 ## Desktop GUI Preview (`tinpack-ui`)
 
+**How Users Use the Installer UI (4 Simple Steps):**
+1. **Pick Folder & Install** — Open `Setup.exe`, check drive free space, click **`Change`** (native Explorer), and hit **`Install`**.
+2. **Auto-Collapse to Floating Orb** — While installing, the window shrinks into a draggable `156×64` **Aura Orb** so you can keep working.
+3. **Preview Diff & Safe Update** — Re-open `Setup.exe` after install to switch to `[Manage | Options | Backup | Update]`, click **`View Changes`** (`Summary | Config | DB`), then update safely.
+4. **Save & Restore `.tpbak`** — Save named restore points, lock important ones against auto-pruning, and roll back or export/import offline anytime.
+
+Full walkthrough with all screenshots: **[Design B Floating UI Guide (EN)](https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI)** · **[한국어 가이드](https://github.com/jaon13/tinpack/wiki/Design-B-Floating-UI-ko)**
+
 ### Floating Aura Orb (Auto-Collapses While Installing)
 
 | Dark Theme | Light Theme |
@@ -94,6 +102,14 @@ flowchart LR
 ## TinPack Studio Preview (`tinpack-studio.exe`)
 
 Visual authoring GUI for `tinpack.toml` with 6 editor tabs, a live embedded Design B preview (`Fresh` / `Installed` / `Orb`), built-in Ed25519 key generation, and 1-click `Setup.exe` packing.
+
+**Build Your First `Setup.exe` in 4 Steps:**
+1. **Brand Your App** — Set name, App ID, version, accent color, and theme in `App & Branding`.
+2. **Add Files & Features** — Pick your payload folder, then optionally enable config merge, DB migrations, `.tpbak` backups, or Ed25519 auto-updates.
+3. **Check Live Preview** — Switch the right pane between **`Fresh`**, **`Installed`**, and **`Orb`** (disabled features hide automatically).
+4. **1-Click Build** — Confirm the green **`Valid`** badge, inspect the generated `tinpack.toml`, and click **`Build Setup.exe`**.
+
+Full walkthrough: **[TinPack Studio Guide (EN)](https://github.com/jaon13/tinpack/wiki/TinPack-Studio)** · **[한국어 가이드](https://github.com/jaon13/tinpack/wiki/TinPack-Studio-ko)**
 
 | App & Branding (Dark) | Auto-Update (Dark) |
 |---|---|
