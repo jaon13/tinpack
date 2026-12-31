@@ -2,13 +2,15 @@
 
 use std::collections::BTreeMap;
 
+#[cfg(feature = "schema")]
 use schemars::{JsonSchema, schema_for};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Result, TinPackError};
 
 /// Root manifest parsed from `tinpack.toml` or embedded `manifest.json`.
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct TinPackManifest {
     pub app: AppSection,
     #[serde(default)]
@@ -55,7 +57,8 @@ pub struct TinPackManifest {
     pub update: UpdateSection,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct AppSection {
     pub id: String,
     pub name: String,
@@ -72,7 +75,8 @@ pub struct AppSection {
     pub support_url: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum InstallScopeMode {
     PerUser,
@@ -81,7 +85,8 @@ pub enum InstallScopeMode {
     Selectable,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum InstallScope {
     #[default]
@@ -89,7 +94,8 @@ pub enum InstallScope {
     PerMachine,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(default)]
 pub struct InstallSection {
     pub scope: InstallScopeMode,
@@ -129,7 +135,8 @@ impl Default for InstallSection {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum UiMode {
     #[default]
@@ -137,7 +144,8 @@ pub enum UiMode {
     Window,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(default)]
 pub struct UiSection {
     pub mode: UiMode,
@@ -165,7 +173,8 @@ impl Default for UiSection {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(default)]
 pub struct BrandingSection {
     pub accent_color: String,
@@ -188,7 +197,8 @@ impl Default for BrandingSection {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(default)]
 pub struct I18nSection {
     pub default_locale: String,
@@ -204,7 +214,8 @@ impl Default for I18nSection {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct ComponentDef {
     pub id: String,
     #[serde(default)]
@@ -224,13 +235,15 @@ pub struct ComponentDef {
     pub requires_elevation: bool,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct WizardSection {
     #[serde(default)]
     pub fields: Vec<WizardFieldDef>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct WizardFieldDef {
     pub id: String,
     pub kind: String,
@@ -246,7 +259,8 @@ pub struct WizardFieldDef {
     pub component: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct TemplateDef {
     pub source: String,
     pub target: String,
@@ -256,7 +270,8 @@ pub struct TemplateDef {
     pub preserve_if_modified: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct ConfigUpdateDef {
     pub id: String,
     pub path: String,
@@ -272,7 +287,8 @@ pub struct ConfigUpdateDef {
     pub component: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct DbMigrationDef {
     pub id: String,
     pub engine: String,
@@ -294,7 +310,8 @@ pub struct DbMigrationDef {
     pub component: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct CheckRegistryDef {
     #[serde(default = "default_hklm")]
     pub hive: String,
@@ -305,19 +322,22 @@ pub struct CheckRegistryDef {
     pub min_dword: Option<u32>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct CheckDotnetDef {
     pub runtime: String,
     pub min_version: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct CheckFileVersionDef {
     pub path: String,
     pub min_version: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct CheckCmdDef {
     pub program: String,
     #[serde(default)]
@@ -326,7 +346,8 @@ pub struct CheckCmdDef {
     pub expect_exit: i32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct PrerequisiteDef {
     pub id: String,
     pub name: String,
@@ -350,7 +371,8 @@ pub struct PrerequisiteDef {
     pub reboot_codes: Vec<i32>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct AutostartDef {
     pub id: String,
     pub name: String,
@@ -363,7 +385,8 @@ pub struct AutostartDef {
     pub component: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct ServiceDef {
     pub id: String,
     pub name: String,
@@ -382,7 +405,8 @@ pub struct ServiceDef {
     pub restart_on_failure: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct FirewallRuleDef {
     pub id: String,
     pub name: String,
@@ -399,7 +423,8 @@ pub struct FirewallRuleDef {
     pub component: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct ShortcutDef {
     pub location: String,
     pub name: String,
@@ -412,7 +437,8 @@ pub struct ShortcutDef {
     pub component: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct RegistryEntryDef {
     #[serde(default = "default_auto")]
     pub hive: String,
@@ -423,7 +449,8 @@ pub struct RegistryEntryDef {
     pub value: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct EnvVarDef {
     #[serde(default = "default_auto")]
     pub scope: String,
@@ -433,7 +460,8 @@ pub struct EnvVarDef {
     pub value: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct AssociationDef {
     pub kind: String,
     pub pattern: String,
@@ -445,7 +473,8 @@ pub struct AssociationDef {
     pub component: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 pub struct HookDef {
     pub phase: String,
     pub program: String,
@@ -459,7 +488,8 @@ pub struct HookDef {
     pub expected_exit_codes: Vec<i32>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(default)]
 pub struct BackupSection {
     pub enabled: bool,
@@ -501,7 +531,8 @@ impl Default for BackupSection {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(default)]
 pub struct SigningSection {
     pub command_env: String,
@@ -515,7 +546,8 @@ impl Default for SigningSection {
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(JsonSchema))]
 #[serde(default)]
 pub struct UpdateSection {
     pub enabled: bool,
@@ -590,6 +622,7 @@ impl TinPackManifest {
     }
 
     /// Emit the pretty-printed JSON Schema for `tinpack.toml`.
+    #[cfg(feature = "schema")]
     pub fn json_schema_pretty() -> Result<String> {
         let schema = schema_for!(Self);
         serde_json::to_string_pretty(&schema).map_err(TinPackError::from)
@@ -730,6 +763,7 @@ source = "dist/b"
         assert!(TinPackManifest::from_toml_str(dup).is_err());
     }
 
+    #[cfg(feature = "schema")]
     #[test]
     fn generates_json_schema() {
         let schema = TinPackManifest::json_schema_pretty().unwrap();

@@ -13,8 +13,6 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use clap::Parser;
-use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupCreateNew};
-use eframe::wgpu;
 use egui::{ViewportBuilder, vec2};
 use tinpack_ui::i18n::Locale;
 use tinpack_ui::theme::{SEALED_TINPACK_256_PNG, decode_rgba_image};
@@ -50,23 +48,7 @@ struct Cli {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let force_warp = cli.force_warp
-        || std::env::var("TINPACK_FORCE_WARP")
-            .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
-
-    let res = run_with_renderer(&cli, force_warp);
-    if res.is_ok() || force_warp {
-        return match res {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(err) => {
-                eprintln!("error: {err}");
-                ExitCode::FAILURE
-            }
-        };
-    }
-
-    eprintln!("warning: hardware GPU renderer failed ({res:?}); retrying with software WARP");
-    match run_with_renderer(&cli, true) {
+    match run_with_renderer(&cli) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("error: {err}");
@@ -75,7 +57,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run_with_renderer(cli: &Cli, use_warp: bool) -> Result<(), String> {
+fn run_with_renderer(cli: &Cli) -> Result<(), String> {
     let theme = StudioTheme::from_flag(&cli.theme);
     let locale = Locale::from_manifest_or_system(&cli.lang);
     let open_path = cli.open.clone();
@@ -96,37 +78,8 @@ fn run_with_renderer(cli: &Cli, use_warp: bool) -> Result<(), String> {
         }));
     }
 
-    let mut wgpu_options = WgpuConfiguration::default();
-    if use_warp {
-        wgpu_options.wgpu_setup = WgpuSetup::CreateNew(WgpuSetupCreateNew {
-            power_preference: wgpu::PowerPreference::LowPower,
-            native_adapter_selector: Some(Arc::new(|adapters, surface| {
-                let is_compatible =
-                    |a: &wgpu::Adapter| surface.is_none_or(|s| a.is_surface_supported(s));
-                if let Some(sw) = adapters.iter().find(|a| {
-                    let info = a.get_info();
-                    let name = info.name.to_ascii_lowercase();
-                    is_compatible(a)
-                        && (info.device_type == wgpu::DeviceType::Cpu
-                            || name.contains("warp")
-                            || name.contains("basic render")
-                            || name.contains("software"))
-                }) {
-                    return Ok(sw.clone());
-                }
-                adapters
-                    .iter()
-                    .find(|a| is_compatible(a))
-                    .cloned()
-                    .ok_or_else(|| "no suitable wgpu adapter found".to_owned())
-            })),
-            ..WgpuSetupCreateNew::default()
-        });
-    }
-
     let native_options = eframe::NativeOptions {
         viewport,
-        wgpu_options,
         centered: true,
         ..Default::default()
     };

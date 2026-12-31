@@ -381,7 +381,9 @@ fn cmd_build(
     };
 
     let payload_path = tmp_dir.path().join("payload.tar.zst");
-    let uninstall_stub = if embed_uninstall_stub {
+    // Only embed a separate bare stub copy when Authenticode signing is enabled;
+    // unsigned installers copy `0..payload_offset` from themselves at install time.
+    let uninstall_stub = if embed_uninstall_stub && sign_cmd.is_some() {
         Some(active_stub.as_path())
     } else {
         None

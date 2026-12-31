@@ -69,8 +69,17 @@ pub fn create_delta_archive(
     }
 
     let out_file = File::create(out_path).map_err(|e| UpdateError::io(out_path, e))?;
-    let encoder = zstd::Encoder::new(out_file, zstd_level.clamp(1, 19))
-        .map_err(|e| UpdateError::io(out_path, e))?;
+    let level = zstd_level.clamp(1, 19);
+    let mut encoder =
+        zstd::Encoder::new(out_file, level).map_err(|e| UpdateError::io(out_path, e))?;
+    if level >= 6 {
+        encoder
+            .long_distance_matching(true)
+            .map_err(|e| UpdateError::io(out_path, e))?;
+        encoder
+            .window_log(26)
+            .map_err(|e| UpdateError::io(out_path, e))?;
+    }
     let mut builder = Builder::new(encoder);
 
     let mut ops = Vec::new();
@@ -168,8 +177,17 @@ pub fn create_full_archive(new_dir: &Path, out_path: &Path, zstd_level: i32) -> 
     }
 
     let out_file = File::create(out_path).map_err(|e| UpdateError::io(out_path, e))?;
-    let encoder = zstd::Encoder::new(out_file, zstd_level.clamp(1, 19))
-        .map_err(|e| UpdateError::io(out_path, e))?;
+    let level = zstd_level.clamp(1, 19);
+    let mut encoder =
+        zstd::Encoder::new(out_file, level).map_err(|e| UpdateError::io(out_path, e))?;
+    if level >= 6 {
+        encoder
+            .long_distance_matching(true)
+            .map_err(|e| UpdateError::io(out_path, e))?;
+        encoder
+            .window_log(26)
+            .map_err(|e| UpdateError::io(out_path, e))?;
+    }
     let mut builder = Builder::new(encoder);
 
     for (rel_path, disk_path) in &files {
@@ -191,7 +209,10 @@ pub fn create_full_archive(new_dir: &Path, out_path: &Path, zstd_level: i32) -> 
 /// Read only `delta-manifest.json` from a delta archive without applying patches.
 pub fn inspect_delta_manifest(delta_archive: &Path) -> Result<DeltaManifest> {
     let file = File::open(delta_archive).map_err(|e| UpdateError::io(delta_archive, e))?;
-    let decoder = zstd::Decoder::new(file).map_err(|e| UpdateError::io(delta_archive, e))?;
+    let mut decoder = zstd::Decoder::new(file).map_err(|e| UpdateError::io(delta_archive, e))?;
+    decoder
+        .window_log_max(27)
+        .map_err(|e| UpdateError::io(delta_archive, e))?;
     let mut archive = Archive::new(decoder);
 
     for entry_res in archive
@@ -432,7 +453,10 @@ fn extract_tar_zst_safe(
     skip_receipt: bool,
 ) -> Result<BTreeMap<String, String>> {
     let file = File::open(archive_path).map_err(|e| UpdateError::io(archive_path, e))?;
-    let decoder = zstd::Decoder::new(file).map_err(|e| UpdateError::io(archive_path, e))?;
+    let mut decoder = zstd::Decoder::new(file).map_err(|e| UpdateError::io(archive_path, e))?;
+    decoder
+        .window_log_max(27)
+        .map_err(|e| UpdateError::io(archive_path, e))?;
     let mut archive = Archive::new(decoder);
     let mut hashes = BTreeMap::new();
 

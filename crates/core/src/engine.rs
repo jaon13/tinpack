@@ -463,20 +463,28 @@ pub fn run_install(
         let tracked_rels: BTreeSet<String> =
             receipt_files.iter().map(|r| r.rel_path.clone()).collect();
 
-        if let Some(uninstall_src) = extracted.uninstall_stub_path {
-            let uninstall_hash = sha256_file(&uninstall_src)?;
-            actions.push(Box::new(DeployFileAction::new(
-                "uninstall.exe",
-                uninstall_src,
-                "install",
-            )));
-            receipt_files.push(InstalledFileRecord {
-                rel_path: "uninstall.exe".to_owned(),
-                component: "__internal".to_owned(),
-                sha256: uninstall_hash,
-                preserve_if_modified: false,
-            });
-        }
+        let uninstall_src = match extracted.uninstall_stub_path {
+            Some(path) => path,
+            None => {
+                // Unsigned installers omit the duplicate embedded stub; slice `0..payload_offset`
+                // directly from the running Setup.exe so `uninstall.exe` stays self-contained.
+                let dest = staging_dir.join("uninstall.exe");
+                extract_bare_stub_from_self(exe_path, footer.payload_offset, &dest)?;
+                dest
+            }
+        };
+        let uninstall_hash = sha256_file(&uninstall_src)?;
+        actions.push(Box::new(DeployFileAction::new(
+            "uninstall.exe",
+            uninstall_src,
+            "install",
+        )));
+        receipt_files.push(InstalledFileRecord {
+            rel_path: "uninstall.exe".to_owned(),
+            component: "__internal".to_owned(),
+            sha256: uninstall_hash,
+            preserve_if_modified: false,
+        });
 
         // 5. [[templates]]
         for tmpl in &manifest.templates {
@@ -1474,6 +1482,26 @@ fn collect_lock_check_paths(install_dir: &Path, file_ops: &[FilePlanOp]) -> Vec<
         paths.push(full);
     }
     paths
+}
+
+fn extract_bare_stub_from_self(exe_path: &Path, stub_len: u64, dest: &Path) -> Result<()> {
+    use std::io::Read;
+    if let Some(parent) = dest.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent).map_err(|e| TinPackError::io(parent, e))?;
+    }
+    let src = fs::File::open(exe_path).map_err(|e| TinPackError::io(exe_path, e))?;
+    let mut limited = src.take(stub_len);
+    let mut out = fs::File::create(dest).map_err(|e| TinPackError::io(dest, e))?;
+    let copied = std::io::copy(&mut limited, &mut out).map_err(|e| TinPackError::io(dest, e))?;
+    if copied != stub_len {
+        return Err(TinPackError::InvalidFooter(format!(
+            "truncated bare stub while slicing self: expected {stub_len} bytes, copied {copied}"
+        )));
+    }
+    out.sync_all().map_err(|e| TinPackError::io(dest, e))?;
+    Ok(())
 }
 
 fn resolve_arp_display_icon(

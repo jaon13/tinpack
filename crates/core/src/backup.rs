@@ -968,8 +968,17 @@ fn write_snapshot_archive(
     compression_level: i32,
 ) -> Result<()> {
     let out_file = File::create(out_path).map_err(|e| TinPackError::io(out_path, e))?;
-    let encoder = zstd::Encoder::new(out_file, compression_level.clamp(1, 19))
-        .map_err(|e| TinPackError::io(out_path, e))?;
+    let level = compression_level.clamp(1, 19);
+    let mut encoder =
+        zstd::Encoder::new(out_file, level).map_err(|e| TinPackError::io(out_path, e))?;
+    if level >= 6 {
+        encoder
+            .long_distance_matching(true)
+            .map_err(|e| TinPackError::io(out_path, e))?;
+        encoder
+            .window_log(26)
+            .map_err(|e| TinPackError::io(out_path, e))?;
+    }
     let mut builder = Builder::new(encoder);
 
     let manifest_bytes = serde_json::to_vec_pretty(manifest)?;
@@ -1010,7 +1019,10 @@ fn write_snapshot_archive(
 
 fn read_manifest_from_archive(tpbak_path: &Path) -> Result<SnapshotManifest> {
     let file = File::open(tpbak_path).map_err(|e| TinPackError::io(tpbak_path, e))?;
-    let decoder = zstd::Decoder::new(file).map_err(|e| TinPackError::io(tpbak_path, e))?;
+    let mut decoder = zstd::Decoder::new(file).map_err(|e| TinPackError::io(tpbak_path, e))?;
+    decoder
+        .window_log_max(27)
+        .map_err(|e| TinPackError::io(tpbak_path, e))?;
     let mut archive = Archive::new(decoder);
 
     for entry_res in archive
@@ -1041,7 +1053,10 @@ fn read_manifest_from_archive(tpbak_path: &Path) -> Result<SnapshotManifest> {
 
 fn extract_and_verify_snapshot(tpbak_path: &Path, extract_dir: &Path) -> Result<SnapshotManifest> {
     let file = File::open(tpbak_path).map_err(|e| TinPackError::io(tpbak_path, e))?;
-    let decoder = zstd::Decoder::new(file).map_err(|e| TinPackError::io(tpbak_path, e))?;
+    let mut decoder = zstd::Decoder::new(file).map_err(|e| TinPackError::io(tpbak_path, e))?;
+    decoder
+        .window_log_max(27)
+        .map_err(|e| TinPackError::io(tpbak_path, e))?;
     let mut archive = Archive::new(decoder);
 
     let mut manifest: Option<SnapshotManifest> = None;

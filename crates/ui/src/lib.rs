@@ -12,8 +12,6 @@ pub mod views;
 use std::sync::Arc;
 use std::time::Duration;
 
-use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupCreateNew};
-use eframe::wgpu;
 use egui::{
     CornerRadius, Frame, Margin, Stroke, TextureHandle, TextureOptions, ViewportBuilder,
     ViewportCommand,
@@ -385,22 +383,12 @@ pub fn render_embedded_orb(
     render_orb(ui, state, palette, logo_tex);
 }
 
-/// Launch the Design B `egui`/`eframe` installer UI with hardware-first + WARP fallback.
+/// Launch the Design B `egui`/`eframe` installer UI using the lightweight OpenGL (`glow`) backend.
 pub fn launch_installer_ui(config: UiLaunchConfig) -> Result<i32> {
-    let force_warp = config.force_warp
-        || std::env::var("TINPACK_FORCE_WARP")
-            .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
-
-    let res = run_with_renderer(config.clone(), force_warp);
-    if res.is_ok() || force_warp {
-        return res;
-    }
-    // Automatic Microsoft WARP software adapter fallback when hardware GPU init fails.
-    eprintln!("warning: hardware GPU renderer failed ({res:?}); retrying with software WARP");
-    run_with_renderer(config, true)
+    run_with_renderer(config)
 }
 
-fn run_with_renderer(config: UiLaunchConfig, use_warp: bool) -> Result<i32> {
+fn run_with_renderer(config: UiLaunchConfig) -> Result<i32> {
     let floating = config.manifest.ui.mode == tinpack_core::manifest::UiMode::FloatingPod;
     let title = format!("{} Installer", config.manifest.app.name);
     let mut viewport = ViewportBuilder::default()
@@ -426,38 +414,8 @@ fn run_with_renderer(config: UiLaunchConfig, use_warp: bool) -> Result<i32> {
         }));
     }
 
-    let mut wgpu_options = WgpuConfiguration::default();
-    if use_warp {
-        wgpu_options.wgpu_setup = WgpuSetup::CreateNew(WgpuSetupCreateNew {
-            power_preference: wgpu::PowerPreference::LowPower,
-            native_adapter_selector: Some(Arc::new(|adapters, surface| {
-                // Prefer software/WARP adapter; fall back to any compatible adapter.
-                let is_compatible =
-                    |a: &wgpu::Adapter| surface.is_none_or(|s| a.is_surface_supported(s));
-                if let Some(sw) = adapters.iter().find(|a| {
-                    let info = a.get_info();
-                    let name = info.name.to_ascii_lowercase();
-                    is_compatible(a)
-                        && (info.device_type == wgpu::DeviceType::Cpu
-                            || name.contains("warp")
-                            || name.contains("basic render")
-                            || name.contains("software"))
-                }) {
-                    return Ok(sw.clone());
-                }
-                adapters
-                    .iter()
-                    .find(|a| is_compatible(a))
-                    .cloned()
-                    .ok_or_else(|| "no suitable wgpu adapter found".to_owned())
-            })),
-            ..WgpuSetupCreateNew::default()
-        });
-    }
-
     let native_options = eframe::NativeOptions {
         viewport,
-        wgpu_options,
         centered: true,
         ..Default::default()
     };

@@ -12,6 +12,10 @@ description = "Core installer engine, PE overlay container, 5-format config deep
 keywords = ["windows", "installer", "backup", "sqlite", "packaging"]
 categories = ["os::windows-apis", "config"]
 
+[features]
+default = []
+schema = ["dep:schemars"]
+
 [lints]
 workspace = true
 
@@ -19,7 +23,7 @@ workspace = true
 crc32fast.workspace = true
 hex.workspace = true
 rusqlite.workspace = true
-schemars.workspace = true
+schemars = { workspace = true, optional = true }
 semver.workspace = true
 serde.workspace = true
 serde_json.workspace = true

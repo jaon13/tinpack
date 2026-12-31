@@ -108,7 +108,7 @@ pub fn parse_hex_color(hex: &str) -> Color32 {
     Color32::from_rgb(0x25, 0x63, 0xEB)
 }
 
-/// Decode an image buffer (PNG, JPEG, ICO, or WebP) into tightly packed RGBA8 pixels.
+/// Decode an image buffer (PNG or ICO) into tightly packed RGBA8 pixels.
 pub fn decode_rgba_image(bytes: &[u8]) -> Result<(Vec<u8>, u32, u32)> {
     let img = image::load_from_memory(bytes)
         .map_err(|err| TinPackError::InvalidArg(format!("failed to decode image: {err}")))?;
@@ -159,16 +159,19 @@ pub fn apply_brand_theme(ctx: &egui::Context, accent: Color32, theme_mode: &str)
     palette
 }
 
-/// Dynamically load Windows Korean/Latin system fonts (`malgun`, `segoeui`) when available.
+/// Dynamically load Windows Korean/Latin/Symbol/Monospace system fonts when available.
 ///
-/// Returns `true` when at least one system font was registered. Falls back safely to
-/// `egui` built-in default fonts when running on minimal or non-Windows environments.
+/// Returns `true` when at least one system font was registered. Because `eframe`/`egui`
+/// `default_fonts` is disabled to keep installer stubs small, `segoeui`, `malgun`, `seguisym`
+/// (covers `✓`), and `consola` provide full crisp glyph coverage on Windows.
 pub fn load_system_fonts(ctx: &egui::Context) -> bool {
     let candidates = [
-        ("malgun", r"C:\Windows\Fonts\malgun.ttf"),
         ("segoeui", r"C:\Windows\Fonts\segoeui.ttf"),
-        ("malgunbd", r"C:\Windows\Fonts\malgunbd.ttf"),
+        ("malgun", r"C:\Windows\Fonts\malgun.ttf"),
+        ("seguisym", r"C:\Windows\Fonts\seguisym.ttf"),
+        ("consola", r"C:\Windows\Fonts\consola.ttf"),
         ("segoeuib", r"C:\Windows\Fonts\segoeuib.ttf"),
+        ("malgunbd", r"C:\Windows\Fonts\malgunbd.ttf"),
     ];
 
     let mut defs = FontDefinitions::default();
@@ -187,19 +190,20 @@ pub fn load_system_fonts(ctx: &egui::Context) -> bool {
         return false;
     }
 
-    // Prefer Segoe UI for crisp Latin glyphs and Malgun Gothic for Korean fallback.
+    // Prefer Segoe UI for crisp Latin glyphs, Malgun Gothic for Korean, Segoe UI Symbol for `✓`.
     if let Some(prop) = defs.families.get_mut(&FontFamily::Proportional) {
-        if defs.font_data.contains_key("malgun") {
-            prop.insert(0, "malgun".to_owned());
-        }
-        if defs.font_data.contains_key("segoeui") {
-            prop.insert(0, "segoeui".to_owned());
+        for name in ["seguisym", "malgun", "segoeui"] {
+            if defs.font_data.contains_key(name) {
+                prop.insert(0, name.to_owned());
+            }
         }
     }
-    if let Some(mono) = defs.families.get_mut(&FontFamily::Monospace)
-        && defs.font_data.contains_key("malgun")
-    {
-        mono.push("malgun".to_owned());
+    if let Some(mono) = defs.families.get_mut(&FontFamily::Monospace) {
+        for name in ["seguisym", "malgun", "consola"] {
+            if defs.font_data.contains_key(name) {
+                mono.insert(0, name.to_owned());
+            }
+        }
     }
 
     ctx.set_fonts(defs);

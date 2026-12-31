@@ -211,7 +211,7 @@ fn execute_build(req: &BuildRequest, tx: &Sender<BuildEvent>) -> Result<(), Stri
         &req.manifest,
         &collected,
         &aux_files,
-        Some(active_stub.as_path()),
+        req.sign_cmd.as_ref().map(|_| active_stub.as_path()),
         &payload_path,
         req.zstd_level.clamp(1, 19),
     )

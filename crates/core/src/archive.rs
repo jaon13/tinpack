@@ -230,8 +230,17 @@ pub fn build_payload_archive_with_aux(
     }
 
     let out_file = File::create(out_zst_path).map_err(|e| TinPackError::io(out_zst_path, e))?;
-    let encoder = zstd::Encoder::new(out_file, zstd_level.clamp(1, 19))
-        .map_err(|e| TinPackError::io(out_zst_path, e))?;
+    let level = zstd_level.clamp(1, 19);
+    let mut encoder =
+        zstd::Encoder::new(out_file, level).map_err(|e| TinPackError::io(out_zst_path, e))?;
+    if level >= 6 {
+        encoder
+            .long_distance_matching(true)
+            .map_err(|e| TinPackError::io(out_zst_path, e))?;
+        encoder
+            .window_log(26)
+            .map_err(|e| TinPackError::io(out_zst_path, e))?;
+    }
     let mut builder = Builder::new(encoder);
 
     // 1. manifest.json
@@ -313,7 +322,10 @@ pub fn read_ui_bundle_from_packed_exe(
     let mut file = File::open(exe_path).map_err(|e| TinPackError::io(exe_path, e))?;
     file.seek(SeekFrom::Start(footer.payload_offset))
         .map_err(|e| TinPackError::io(exe_path, e))?;
-    let decoder = zstd::Decoder::new(file.take(footer.payload_len))
+    let mut decoder = zstd::Decoder::new(file.take(footer.payload_len))
+        .map_err(|e| TinPackError::io(exe_path, e))?;
+    decoder
+        .window_log_max(27)
         .map_err(|e| TinPackError::io(exe_path, e))?;
     let mut archive = Archive::new(decoder);
 
@@ -409,7 +421,10 @@ pub fn read_manifest_from_packed_exe(
     let mut file = File::open(exe_path).map_err(|e| TinPackError::io(exe_path, e))?;
     file.seek(SeekFrom::Start(footer.payload_offset))
         .map_err(|e| TinPackError::io(exe_path, e))?;
-    let decoder = zstd::Decoder::new(file.take(footer.payload_len))
+    let mut decoder = zstd::Decoder::new(file.take(footer.payload_len))
+        .map_err(|e| TinPackError::io(exe_path, e))?;
+    decoder
+        .window_log_max(27)
         .map_err(|e| TinPackError::io(exe_path, e))?;
     let mut archive = Archive::new(decoder);
 
@@ -447,7 +462,10 @@ pub fn extract_payload_to_staging(
     let mut file = File::open(exe_path).map_err(|e| TinPackError::io(exe_path, e))?;
     file.seek(SeekFrom::Start(footer.payload_offset))
         .map_err(|e| TinPackError::io(exe_path, e))?;
-    let decoder = zstd::Decoder::new(file.take(footer.payload_len))
+    let mut decoder = zstd::Decoder::new(file.take(footer.payload_len))
+        .map_err(|e| TinPackError::io(exe_path, e))?;
+    decoder
+        .window_log_max(27)
         .map_err(|e| TinPackError::io(exe_path, e))?;
     let mut archive = Archive::new(decoder);
 

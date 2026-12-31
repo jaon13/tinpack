@@ -1,7 +1,7 @@
 [app]
 id = "jaon13.TinPack"
 name = "TinPack"
-version = "0.1.1"
+version = "0.1.2"
 publisher = "jaon13"
 description_ko = "순수 Rust 네이티브 Windows 인스톨러, 타임머신 백업(.tpbak) 및 델타 자동 업데이터"
 description_en = "Pure-Rust native Windows installer, time-machine backup (.tpbak), and delta auto-updater"

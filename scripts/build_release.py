@@ -143,6 +143,8 @@ def main() -> int:
                 stub_exe,
                 "--out",
                 str(setup_path),
+                "--level",
+                "19",
             ]
         )
 
