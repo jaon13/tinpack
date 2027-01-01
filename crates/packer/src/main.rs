@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 use tinpack_core::actions_ext::run_sign_command;
 use tinpack_core::archive::{
     ArchiveFileSpec, AuxiliaryFileSpec, build_payload_archive_with_aux, normalize_rel_key,
@@ -30,7 +30,7 @@ use tinpack_update::feed::{
 )]
 struct Cli {
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -114,7 +114,15 @@ enum Commands {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    match run(cli) {
+    let Some(command) = cli.command else {
+        if let Err(err) = Cli::command().print_help() {
+            eprintln!("error: {err}");
+            return ExitCode::FAILURE;
+        }
+        println!();
+        return ExitCode::SUCCESS;
+    };
+    match run(command) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("error: {err}");
@@ -123,8 +131,8 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(cli: Cli) -> std::result::Result<(), String> {
-    match cli.command {
+fn run(command: Commands) -> std::result::Result<(), String> {
+    match command {
         Commands::Init { dir, name } => cmd_init(&dir, &name).map_err(|e| e.to_string()),
         Commands::Validate { manifest } => cmd_validate(&manifest).map_err(|e| e.to_string()),
         Commands::Schema { out } => cmd_schema(out.as_deref()).map_err(|e| e.to_string()),

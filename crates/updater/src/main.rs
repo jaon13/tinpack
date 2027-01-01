@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, Parser, Subcommand};
 use serde::Serialize;
 use tinpack_core::backup::{self, SnapshotEntryKind, SnapshotMeta, SnapshotRequest};
 use tinpack_core::logging::RunLogger;
@@ -23,7 +23,7 @@ use tinpack_update::error::{Result, UpdateError};
 )]
 struct Cli {
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -186,7 +186,15 @@ struct ExportOutput {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    match run(cli) {
+    let Some(command) = cli.command else {
+        if let Err(err) = Cli::command().print_help() {
+            eprintln!("error: {err}");
+            return ExitCode::FAILURE;
+        }
+        println!();
+        return ExitCode::SUCCESS;
+    };
+    match run(command) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("error: {err}");
@@ -195,8 +203,8 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(cli: Cli) -> Result<()> {
-    match cli.command {
+fn run(command: Commands) -> Result<()> {
+    match command {
         Commands::Check {
             dir,
             source,
@@ -613,7 +621,10 @@ mod tests {
             "--json",
         ])
         .unwrap();
-        assert!(matches!(check.command, Commands::Check { json: true, .. }));
+        assert!(matches!(
+            check.command,
+            Some(Commands::Check { json: true, .. })
+        ));
 
         let check_inst = Cli::try_parse_from([
             "tinpack-updater",
@@ -625,10 +636,10 @@ mod tests {
         .unwrap();
         assert!(matches!(
             check_inst.command,
-            Commands::Check {
+            Some(Commands::Check {
                 installer: Some(_),
                 ..
-            }
+            })
         ));
 
         // --source and --installer are mutually exclusive.
@@ -649,10 +660,10 @@ mod tests {
                 .unwrap();
         assert!(matches!(
             diff_snap.command,
-            Commands::Diff {
+            Some(Commands::Diff {
                 snapshot: Some(_),
                 ..
-            }
+            })
         ));
 
         let apply = Cli::try_parse_from([
@@ -668,13 +679,13 @@ mod tests {
         .unwrap();
         assert!(matches!(
             apply.command,
-            Commands::Apply {
+            Some(Commands::Apply {
                 wait_pid: Some(1234),
                 now: true,
                 relaunch: true,
                 no_backup: true,
                 ..
-            }
+            })
         ));
 
         let b_export = Cli::try_parse_from([
@@ -689,10 +700,17 @@ mod tests {
         .unwrap();
         assert!(matches!(
             b_export.command,
-            Commands::Backup {
+            Some(Commands::Backup {
                 action: BackupCommands::Export { .. }
-            }
+            })
         ));
+
+        assert!(
+            Cli::try_parse_from(["tinpack-updater"])
+                .unwrap()
+                .command
+                .is_none()
+        );
     }
 
     #[test]
