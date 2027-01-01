@@ -6,15 +6,26 @@ on:
       - "v*"
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Release tag / version (e.g. v0.1.0)"
-        required: true
-        default: "v0.1.0"
+      bump:
+        description: "Version bump to apply before releasing"
+        required: false
+        type: choice
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+          - none
+      version:
+        description: "Explicit X.Y.Z version override (leave blank to use bump)"
+        required: false
+        type: string
+        default: ""
       publish_release:
-        description: "Upload/update GitHub Release assets for the specified tag"
+        description: "Upload/update GitHub Release assets for the resolved tag"
         required: false
         type: boolean
-        default: false
+        default: true
       publish_crates:
         description: "Also publish all 7 TinPack crates to crates.io"
         required: false
@@ -33,8 +44,76 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  prepare:
+    name: Prepare version & tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      sha: ${{ steps.meta.outputs.sha }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version, bump metadata, and push tag
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          INPUT_BUMP: ${{ inputs.bump }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "push" ]; then
+            TAG="${REF_NAME}"
+            VERSION="${TAG#v}"
+            SHA="${COMMIT_SHA}"
+          else
+            BUMP="${INPUT_BUMP:-patch}"
+            EXPLICIT="${INPUT_VERSION:-}"
+            if [ -z "${EXPLICIT}" ] && [ "${BUMP}" = "none" ]; then
+              VERSION="$(python3 scripts/bump_version.py --bump none --print-only)"
+              TAG="v${VERSION}"
+              SHA="${COMMIT_SHA}"
+            else
+              ARGS=(--bump "${BUMP}")
+              if [ -n "${EXPLICIT}" ]; then
+                ARGS+=(--version "${EXPLICIT}")
+              fi
+              VERSION="$(python3 scripts/bump_version.py "${ARGS[@]}")"
+              TAG="v${VERSION}"
+
+              if git rev-parse --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+                echo "error: tag ${TAG} already exists" >&2
+                exit 1
+              fi
+
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add -A
+              if ! git diff --cached --quiet; then
+                git commit -m "chore(release): ${TAG}"
+                git push origin HEAD:main
+              fi
+              git tag -a "${TAG}" -m "TinPack ${TAG}"
+              git push origin "refs/tags/${TAG}"
+              SHA="$(git rev-parse HEAD)"
+            fi
+          fi
+
+          echo "Resolved release: ${TAG} (version=${VERSION}, sha=${SHA})"
+          {
+            echo "version=${VERSION}"
+            echo "tag=${TAG}"
+            echo "sha=${SHA}"
+          } >> "${GITHUB_OUTPUT}"
+
   build-windows:
     name: Build & package Windows release
+    needs: prepare
     runs-on: windows-latest
     steps:
       - name: Preserve LF line endings on checkout
@@ -42,12 +121,14 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - name: Resolve version tag
         id: meta
         shell: pwsh
         run: |
-          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $tag = "${{ needs.prepare.outputs.tag }}"
           if (-not $tag) { throw "Could not resolve release tag" }
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "Resolved release tag: $tag"
@@ -150,7 +231,7 @@ jobs:
 
   publish-crates:
     name: Publish crates to crates.io
-    needs: build-windows
+    needs: [prepare, build-windows]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_crates)
     runs-on: windows-latest
     env:
@@ -161,6 +242,8 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -201,7 +284,7 @@ jobs:
 
   publish-winget:
     name: Submit WinGet update PR
-    needs: build-windows
+    needs: [prepare, build-windows]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_winget)
     runs-on: ubuntu-latest
     steps:
@@ -232,6 +315,6 @@ jobs:
         uses: vedantmgoyal9/winget-releaser@v2
         with:
           identifier: jaon13.TinPack
-          release-tag: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          release-tag: ${{ needs.prepare.outputs.tag }}
           installers-regex: '-setup\.exe$'
           token: ${{ secrets.WINGET_TOKEN }}
